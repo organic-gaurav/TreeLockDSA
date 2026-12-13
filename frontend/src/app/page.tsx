@@ -1,0 +1,443 @@
+"use client";
+import { sourceLabel } from "@/lib/api";
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Layers3,
+  Search,
+  SlidersHorizontal,
+  ChevronDown,
+  ChevronRight,
+  LockKeyhole,
+  GitFork,
+  Network,
+  Waypoints,
+  Route,
+  FlipHorizontal2,
+  Share2,
+  Blocks,
+  Columns3,
+  Binary,
+  Workflow,
+  CalendarClock,
+  Activity,
+  Zap,
+  CheckCircle2,
+  CircleDashed,
+  BookOpen,
+  Play,
+  X,
+  RefreshCw,
+} from "lucide-react";
+import TreeArt, { RecallArt } from "@/components/TreeArt";
+import { useNav } from "@/components/Navbar";
+import type { Item } from "@/lib/api";
+const icons = [
+  GitFork,
+  Network,
+  Waypoints,
+  Route,
+  FlipHorizontal2,
+  Share2,
+  Blocks,
+  Columns3,
+  Binary,
+  Workflow,
+];
+const colors = [
+  "#ac8aff",
+  "#60a5ff",
+  "#3dd7ae",
+  "#ffab57",
+  "#ed78ad",
+  "#67d5ed",
+  "#f4cd62",
+  "#858bff",
+  "#5ad698",
+  "#c77eff",
+];
+export default function Dashboard() {
+  const { stats: s, preview, error, load } = useNav();
+  const [q, query] = useState(""),
+    [filters, show] = useState(false),
+    [f, filter] = useState(["", "", "", ""]),
+    [opened, toggle] = useState<number[]>([]);
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => {
+      if (e.key === "Escape") show(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
+  if (!s)
+    return (
+      <main className="centered">
+        {error ? (
+          <button className="outline" onClick={load}>
+            {error} · Retry
+          </button>
+        ) : (
+          <RefreshCw className="spin" />
+        )}
+      </main>
+    );
+  const all = s.patterns.flatMap((p) =>
+      p.variations.flatMap((v) => v.problems),
+    ),
+    next =
+      all.find((p) => p.status === "NEEDS_REVIEW") ||
+      all.find((p) => p.id === s.last?.problem_id && p.status !== "MASTERED") ||
+      all.find((p) => p.status !== "MASTERED") ||
+      all[0],
+    due = s.reviews.filter((r) => r.due);
+  const match = (p: Item, name: string, v: string) =>
+    `${name} ${p.title} ${v} ${p.id} ${sourceLabel(p)} ${sourceLabel(p).replace("LeetCode", "LC")}`
+      .toLowerCase()
+      .includes(q.trim().toLowerCase()) &&
+    [
+      name,
+      p.difficulty,
+      p.platform,
+      p.status.replace("_", " ").toLowerCase(),
+    ].every((x, j) => !f[j] || x === f[j]);
+  const count = f.filter(Boolean).length;
+  const active = !!q.trim() || !!count;
+  const groups = s.patterns
+    .map((g) => ({
+      ...g,
+      variations: g.variations
+        .map((v) => ({
+          ...v,
+          problems: v.problems.filter((p) => match(p, g.name, v.name)),
+        }))
+        .filter((v) => v.problems.length),
+    }))
+    .filter((g) => g.variations.length);
+  function reset() {
+    query("");
+    filter(["", "", "", ""]);
+    toggle([]);
+  }
+  return (
+    <main className="wrap dashboard">
+      <section className="hero">
+        <TreeArt />
+        <div className="herocontent">
+          <div className="eyebrow">
+            <Layers3 size={15} />
+            LEARNING PATH
+          </div>
+          <h1>Tree Mastery</h1>
+          <div className="progressInfo">
+            <span>
+              <b>{s.mastered}</b> / {s.total} problems mastered
+            </span>
+            <span>{s.percent}%</span>
+          </div>
+          <div className="bar">
+            <i style={{ width: s.percent + "%" }} />
+          </div>
+          <Link href={"/practice/" + next.id} className="primary">
+            {s.last ? "Continue practice" : "Start practicing"}
+            <ArrowRight size={17} />
+          </Link>
+        </div>
+      </section>
+      <div className="dashbody">
+        <section className="roadmap">
+          <div className="between roadhead">
+            <h2>
+              Pattern roadmap <span>{s.patterns.length}</span>
+            </h2>
+            <div className="tools">
+              <label className="search">
+                <Search size={17} />
+                <input
+                  value={q}
+                  placeholder="Search problems..."
+                  aria-label="Search problems"
+                  onChange={(e) => {
+                    query(e.target.value);
+                    toggle([]);
+                  }}
+                />
+                {q && (
+                  <button onClick={() => query("")} aria-label="Clear search">
+                    <X size={15} />
+                  </button>
+                )}
+              </label>
+              <button
+                className={"outline " + (count ? "tinted" : "")}
+                onClick={() => show(!filters)}
+              >
+                <SlidersHorizontal size={16} />
+                Filters{count ? ` (${count})` : ""}
+              </button>
+              {filters && (
+                <div className="pop filters">
+                  <div className="between">
+                    <strong>Filter problems</strong>
+                    <button
+                      aria-label="Close filters"
+                      onClick={() => show(false)}
+                    >
+                      <X size={17} />
+                    </button>
+                  </div>
+                  {["Pattern", "Difficulty", "Platform", "Mastery status"].map(
+                    (name, i) => (
+                      <label key={name}>
+                        {name}
+                        <select
+                          value={f[i]}
+                          onChange={(e) => {
+                            toggle([]);
+                            filter(
+                              f.map((x, j) => (i === j ? e.target.value : x)),
+                            );
+                          }}
+                        >
+                          <option value="">All</option>
+                          {[
+                            s.patterns.map((p) => p.name),
+                            ["Easy", "Medium", "Hard"],
+                            ["LeetCode", "GFG"],
+                            [
+                              "locked",
+                              "learning",
+                              "practicing",
+                              "mastered",
+                              "needs review",
+                            ],
+                          ][i].map((x) => (
+                            <option key={x} value={x}>
+                              {x}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ),
+                  )}
+                  <div className="between">
+                    <button onClick={reset}>Reset</button>
+                    <button className="primary" onClick={() => show(false)}>
+                      Show results
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+          {active && (
+            <div className="between matches">
+              {groups.reduce(
+                (n, g) =>
+                  n + g.variations.reduce((a, v) => a + v.problems.length, 0),
+                0,
+              )}{" "}
+              matching problems<button onClick={reset}>Clear all</button>
+            </div>
+          )}
+          {groups.map((g) => {
+            const Icon = icons[g.id - 1],
+              color = colors[g.id - 1],
+              open = active ? !opened.includes(g.id) : opened.includes(g.id),
+              locked =
+                !preview &&
+                g.variations.every((v) =>
+                  v.problems.every((p) => p.status === "LOCKED"),
+                );
+            return (
+              <article
+                className={"pattern " + (open ? "expanded" : "")}
+                key={g.id}
+              >
+                <button
+                  className="patternhead"
+                  aria-expanded={open}
+                  onClick={() =>
+                    toggle(
+                      opened.includes(g.id)
+                        ? opened.filter((i) => i !== g.id)
+                        : [...opened, g.id],
+                    )
+                  }
+                >
+                  <span
+                    className="tile"
+                    style={{
+                      color,
+                      background: color + "1b",
+                      borderColor: color + "24",
+                    }}
+                  >
+                    <Icon size={23} strokeWidth={2} />
+                  </span>
+                  <span className="ptitle">
+                    <strong>{g.name}</strong>
+                    <small>
+                      {g.variations.length} variations<span>•</span>
+                      {g.total} problems
+                    </small>
+                  </span>
+                  <span className="patternprogress">
+                    <small>
+                      {g.mastered} / {g.total}
+                    </small>
+                    <span className="bar">
+                      <i
+                        style={{ width: g.percent + "%", background: color }}
+                      />
+                    </span>
+                  </span>
+                  <span className="status">
+                    {locked ? (
+                      <LockKeyhole size={16} />
+                    ) : g.percent === 100 ? (
+                      <CheckCircle2 className="green" size={18} />
+                    ) : (
+                      <CircleDashed size={17} className="purple" />
+                    )}
+                  </span>
+                  <ChevronDown className="chev" size={18} />
+                </button>
+                {open && (
+                  <div className="details">
+                    {g.variations.map((v) => (
+                      <div key={v.id}>
+                        <h4>{v.name}</h4>
+                        {v.problems.map((p) => {
+                          const lock = p.status === "LOCKED" && !preview;
+                          const inner = (
+                            <>
+                              <span className="pid">
+                                {String(p.id).padStart(2, "0")}
+                              </span>
+                              <span>
+                                {p.title}
+                                <small>
+                                  {sourceLabel(p)} ·{" "}
+                                  {p.status === "LOCKED" && preview
+                                    ? "Preview"
+                                    : p.status === "MASTERED"
+                                      ? "Mastered"
+                                      : "Stage " + p.stage}
+                                </small>
+                              </span>
+                              <em className={p.difficulty}>{p.difficulty}</em>
+                              {lock ? (
+                                <LockKeyhole size={14} />
+                              ) : (
+                                <ChevronRight size={17} />
+                              )}
+                            </>
+                          );
+                          return lock ? (
+                            <div
+                              key={p.id}
+                              className="problem muted"
+                              title="Master the previous problem or enable Unlock all"
+                            >
+                              {inner}
+                            </div>
+                          ) : (
+                            <Link
+                              className="problem"
+                              key={p.id}
+                              href={"/practice/" + p.id}
+                            >
+                              {inner}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    ))}
+                    {!preview && g.percent < 100 && (
+                      <small className="locknote">
+                        Master the previous problem or turn on <b>Unlock all</b>{" "}
+                        to preview.
+                      </small>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </section>
+        <aside className="side">
+          <section className="panel recall">
+            <div className="between">
+              <h3>
+                <CalendarClock />
+                Daily recall
+              </h3>
+              <span className="badge">{due.length} due</span>
+            </div>
+            {due.length ? (
+              due.map((r) => (
+                <Link className="due" key={r.id} href={"/practice/" + r.id}>
+                  {r.title}
+                  <Play size={15} />
+                </Link>
+              ))
+            ) : (
+              <div className="empty">
+                <RecallArt />
+                <strong>You're all caught up!</strong>
+                <p>
+                  {s.reviews.length
+                    ? "Next recall: " +
+                      new Date(s.reviews[0].date + "Z").toLocaleString()
+                    : "Master problems to add them to your spaced repetition queue."}
+                </p>
+              </div>
+            )}
+          </section>
+          <section className="panel weaknesses">
+            <h3>
+              <Activity />
+              Syntax weaknesses
+            </h3>
+            {s.weaknesses.length ? (
+              s.weaknesses.map((w) => (
+                <Link
+                  key={w.category}
+                  className="due"
+                  href={"/drills?category=" + encodeURIComponent(w.category)}
+                >
+                  {w.category}
+                  <small>{w.count}×</small>
+                </Link>
+              ))
+            ) : (
+              <p>Common syntax mistakes will appear here as you practice.</p>
+            )}
+            <Link className="drillbtn" href="/drills">
+              <Zap size={16} />
+              Practice syntax drills
+              <ArrowRight size={16} />
+            </Link>
+          </section>
+          <section className="panel guide">
+            <h3>
+              <BookOpen />
+              Mastery stages
+            </h3>
+            {["Ghost & guided", "Guardrail", "Blind mastery"].map((t, i) => (
+              <div className="row" key={i}>
+                <span>{i + 1}</span>
+                {t}
+              </div>
+            ))}
+            <p>
+              Pass every test in stage 3 with zero hints and zero syntax errors
+              to master a problem.
+            </p>
+          </section>
+        </aside>
+      </div>
+    </main>
+  );
+}

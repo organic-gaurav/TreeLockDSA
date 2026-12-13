@@ -1,0 +1,91 @@
+"use client";
+import { useState } from "react";
+import { Minus, Plus, RotateCcw } from "lucide-react";
+import { layout } from "@/lib/treeParser";
+export default function TreeVisualizer({ tree }: { tree: (number | null)[] }) {
+  const nodes = layout(tree),
+    [sel, pick] = useState(0),
+    [scale, zoom] = useState(1);
+  const node = nodes[sel] || nodes[0];
+  const path = new Set<number>();
+  let idx = node?.id;
+  while (idx >= 0) {
+    path.add(idx);
+    idx = nodes[idx].parent;
+  }
+  const x = (i: number) => 24 + nodes[i].x * 37,
+    y = (i: number) => 22 + nodes[i].y * 54;
+  return (
+    <section className="treeview">
+      <div className="between">
+        <strong>Tree visualizer</strong>
+        <div className="row">
+          {[Minus, RotateCcw, Plus].map((Icon, i) => (
+            <button
+              className="plain"
+              key={i}
+              aria-label={["Zoom out", "Reset", "Zoom in"][i]}
+              onClick={() => {
+                zoom(
+                  i === 1
+                    ? 1
+                    : Math.max(0.6, Math.min(3, scale + (i - 1) * 0.25)),
+                );
+                if (i === 1) pick(0);
+              }}
+            >
+              <Icon size={15} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="treegrid">
+        {nodes.length ? (
+          <svg
+            style={{ width: 100 * scale + "%", height: 180 * scale }}
+            viewBox={`0 0 ${x(nodes.length - 1) + 24} ${y(nodes.length - 1) + 24}`}
+          >
+            {nodes.slice(1).map((n) => (
+              <line
+                key={n.id}
+                x1={x(n.id)}
+                x2={x(n.parent)}
+                y1={y(n.id)}
+                y2={y(n.parent)}
+                stroke={path.has(n.id) ? "#ac91ff" : "#48435e"}
+                strokeWidth={2}
+              />
+            ))}
+            {nodes.map((n) => (
+              <g
+                key={n.id}
+                onClick={() => pick(n.id)}
+                style={{ cursor: "pointer" }}
+                transform={`translate(${x(n.id)},${y(n.id)})`}
+              >
+                <circle
+                  r="16"
+                  fill={node.id === n.id ? "#7651ed" : "#221e35"}
+                  stroke={path.has(n.id) ? "#cab7ff" : "#8566e4"}
+                  strokeWidth="1.5"
+                />
+                <text fill="white" textAnchor="middle" y="4.5" fontSize="13">
+                  {n.val}
+                </text>
+              </g>
+            ))}
+          </svg>
+        ) : (
+          "Empty tree"
+        )}
+      </div>
+      {node && (
+        <small>
+          {node.side}{" "}
+          {node.parent >= 0 ? `child of ${nodes[node.parent].val}` : ""} · Depth{" "}
+          {node.y}
+        </small>
+      )}
+    </section>
+  );
+}

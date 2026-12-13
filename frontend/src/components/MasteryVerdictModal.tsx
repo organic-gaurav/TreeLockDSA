@@ -1,0 +1,88 @@
+import { CircleCheck, RotateCcw, Trophy, ArrowRight, X } from "lucide-react";
+import { clock, type Run, type Verdict } from "@/lib/api";
+import { useWorkspaceStore } from "@/store/useWorkspaceStore";
+export default function Modal({
+  run,
+  verdict,
+  close,
+  again,
+  next,
+}: {
+  run: Run;
+  verdict: Verdict;
+  close: () => void;
+  again: () => void;
+  next: () => void;
+}) {
+  const { stage, hints, errors, timer } = useWorkspaceStore();
+  const won = verdict.mastered,
+    advance = stage < 3 && run.passed;
+  const Icon = won ? Trophy : advance ? CircleCheck : RotateCcw;
+  return (
+    <div className="overlay">
+      <section
+        className="panel modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Practice verdict"
+      >
+        <button
+          className="plain exit"
+          onClick={close}
+          aria-label="Close verdict"
+        >
+          <X size={18} />
+        </button>
+        <Icon className={won ? "green" : "purple"} size={36} />
+        <h2>
+          {won
+            ? "Problem mastered!"
+            : advance
+              ? `Stage ${stage} complete`
+              : "Another rep needed"}
+        </h2>
+        <p>
+          {won
+            ? `Your next recall is in ${verdict.interval_days} day${verdict.interval_days === 1 ? "" : "s"}.`
+            : advance
+              ? "Keep going. Only a clean blind solve grants mastery."
+              : !run.passed
+                ? "Review your test cases and logic before trying again."
+                : "Blind mastery requires zero syntax errors and zero hints in one attempt."}
+        </p>
+        <div className="score">
+          {[
+            [
+              `${run.results.filter((x) => x.passed).length}/${run.results.length}`,
+              "Tests",
+            ],
+            [errors, "Errors"],
+            [hints, "Hints"],
+            [clock(timer), "Time"],
+          ].map(([n, t]) => (
+            <div key={t}>
+              {n}
+              <small>{t}</small>
+            </div>
+          ))}
+        </div>
+        {run.runner === "reference" && (
+          <small>Verified reference match · No live runner configured</small>
+        )}
+        <div className="row">
+          <button className="outline" onClick={close}>
+            Review code
+          </button>
+          <button className="primary" onClick={won || advance ? next : again}>
+            {won
+              ? "Continue"
+              : advance
+                ? `Start stage ${stage + 1}`
+                : "Try again"}
+            <ArrowRight size={16} />
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}

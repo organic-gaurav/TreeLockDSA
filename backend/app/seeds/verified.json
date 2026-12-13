@@ -1,0 +1,554 @@
+{
+  "1py": {
+    "hash": "4ad3d5c07b36f85a9260ecc0bb2ee4314e0422097abb7ea5ace924cf2290632b",
+    "stdout": "[1, 2, 3]\n[4, 2, 1, 3, 6, 5, 7]\n[1, 2, 4, 3, 5]\n[]\n[1]\n"
+  },
+  "1cpp": {
+    "hash": "5bcee1bde68204752cab24a24f2515978607b903ddc620b282468fbbe8f39cbf",
+    "stdout": "[1,2,3]\n[4,2,1,3,6,5,7]\n[1,2,4,3,5]\n[]\n[1]\n"
+  },
+  "2py": {
+    "hash": "23593ed73d87f32eb293117b458fe30aaf1cf000e0fa1c99535d3077cb742c5a",
+    "stdout": "[1, 3, 2]\n[1, 2, 3, 4, 5, 6, 7]\n[4, 2, 1, 3, 5]\n[]\n[1]\n"
+  },
+  "2cpp": {
+    "hash": "f4a96bb9f0daa07abd55a03b943a9fa87bf785ed273463eaa26db72a5492f3f7",
+    "stdout": "[1,3,2]\n[1,2,3,4,5,6,7]\n[4,2,1,3,5]\n[]\n[1]\n"
+  },
+  "3py": {
+    "hash": "b5f4236c2a64680cdc0de65c7e56d965c96979eb1524d536d51570b03e9d050b",
+    "stdout": "[4, 2, 5, 3, 1]\n[3, 2, 1]\n[1, 3, 2, 5, 7, 6, 4]\n[]\n[1]\n"
+  },
+  "3cpp": {
+    "hash": "754ca98f49c4bcd489cb7420a4803a82a9661e5460bc06e153d222021dd595c2",
+    "stdout": "[4,2,5,3,1]\n[3,2,1]\n[1,3,2,5,7,6,4]\n[]\n[1]\n"
+  },
+  "4py": {
+    "hash": "84302dd61484e938628bf04303fd2b385371ae8a30ac27e481d0f23e9a160ace",
+    "stdout": "[[1, 2, 4, 3, 5], [4, 2, 1, 3, 5], [4, 2, 5, 3, 1]]\n[[1, 2, 3], [1, 3, 2], [3, 2, 1]]\n[[4, 2, 1, 3, 6, 5, 7], [1, 2, 3, 4, 5, 6, 7], [1, 3, 2, 5, 7, 6, 4]]\n[[], [], []]\n[[1], [1], [1]]\n"
+  },
+  "4cpp": {
+    "hash": "fc0abf277856011613263bc916d55c06e73bacd5cff2ea285c3719679613cf14",
+    "stdout": "[[1,2,4,3,5],[4,2,1,3,5],[4,2,5,3,1]]\n[[1,2,3],[1,3,2],[3,2,1]]\n[[4,2,1,3,6,5,7],[1,2,3,4,5,6,7],[1,3,2,5,7,6,4]]\n[[],[],[]]\n[[1],[1],[1]]\n"
+  },
+  "5py": {
+    "hash": "e818b5bbdbc430cb92de2054e6e1674cf18291f5a17c9760dd83147d1e01e494",
+    "stdout": "[4, 2, 1, 3, 5]\n[1, 3, 2]\n[1, 2, 3, 4, 5, 6, 7]\n[]\n[1]\n"
+  },
+  "5cpp": {
+    "hash": "c878c61380c4843a8313d205e85507fc86da1cdc071c7e6afa22dec21fdec4ad",
+    "stdout": "[4,2,1,3,5]\n[1,3,2]\n[1,2,3,4,5,6,7]\n[]\n[1]\n"
+  },
+  "6py": {
+    "hash": "a37855d6f90a897743c316694479f3bca361af5d4fc83bf118ec76dc9ac5a542",
+    "stdout": "[1, 2, 4, 3, 5]\n[1, 2, 3]\n[4, 2, 1, 3, 6, 5, 7]\n[]\n[1]\n"
+  },
+  "6cpp": {
+    "hash": "1415a059d28a9603af47e71ae3e949840a295e5b9159ec28412abf8c44db8fce",
+    "stdout": "[1,2,4,3,5]\n[1,2,3]\n[4,2,1,3,6,5,7]\n[]\n[1]\n"
+  },
+  "7py": {
+    "hash": "86446199a76639b2e815c30359d4d690b2531c104006751d68aed91285b4f64a",
+    "stdout": "[[1], [2, 3], [4, 5]]\n[[1], [2], [3]]\n[[4], [2, 6], [1, 3, 5, 7]]\n[[3], [9, 20], [15, 7]]\n[]\n[[1]]\n"
+  },
+  "7cpp": {
+    "hash": "d31157d119b41d237515c6102f5544bca90e24d7b52d6455fbd54ed8ae82dfc5",
+    "stdout": "[[1],[2,3],[4,5]]\n[[1],[2],[3]]\n[[4],[2,6],[1,3,5,7]]\n[[3],[9,20],[15,7]]\n[]\n[[1]]\n"
+  },
+  "8py": {
+    "hash": "ec8046058e6caac81b7a5cb83696fe4638e4653dcefe24a7bb391fd2bfa6c6b8",
+    "stdout": "[[4, 5], [2, 3], [1]]\n[[3], [2], [1]]\n[[1, 3, 5, 7], [2, 6], [4]]\n[[15, 7], [9, 20], [3]]\n[]\n[[1]]\n"
+  },
+  "8cpp": {
+    "hash": "dd8c7290649f998d8156c6f67938e173963615b6d41d71952a1d975f158708e2",
+    "stdout": "[[4,5],[2,3],[1]]\n[[3],[2],[1]]\n[[1,3,5,7],[2,6],[4]]\n[[15,7],[9,20],[3]]\n[]\n[[1]]\n"
+  },
+  "9py": {
+    "hash": "d62385da177957e792d1d7a93fb69912d77f05c6301c906b7397ae5359115d07",
+    "stdout": "[[1], [3, 2], [4, 5]]\n[[1], [2], [3]]\n[[4], [6, 2], [1, 3, 5, 7]]\n[[3], [20, 9], [15, 7]]\n[]\n[[1]]\n"
+  },
+  "9cpp": {
+    "hash": "cb93d92abca85f20107b8e5fe8765c2538207939fbb05d643e6b07084eceb428",
+    "stdout": "[[1],[3,2],[4,5]]\n[[1],[2],[3]]\n[[4],[6,2],[1,3,5,7]]\n[[3],[20,9],[15,7]]\n[]\n[[1]]\n"
+  },
+  "10py": {
+    "hash": "131cb24bfaea3af086b47d9dab61453164329c45728ed599243a46b05a3aff90",
+    "stdout": "[1, 3, 5]\n[1, 2, 3]\n[4, 6, 7]\n[3, 20, 7]\n[]\n[1]\n"
+  },
+  "10cpp": {
+    "hash": "4432ac1697117ac902c97d1ac0e7e0c837dfe885c9fdadb06fe0633d047d13a0",
+    "stdout": "[1,3,5]\n[1,2,3]\n[4,6,7]\n[3,20,7]\n[]\n[1]\n"
+  },
+  "11py": {
+    "hash": "b79081522a369beebb8600909a098f728c554ed97888ddbcdd13b22c86af3106",
+    "stdout": "[1, 2, 4]\n[1, 2, 3]\n[4, 2, 1]\n[3, 9, 15]\n[]\n[1]\n"
+  },
+  "11cpp": {
+    "hash": "8805c8016ae360403c48031c44354823b75c9d2c16404f4da6f086924f30ee85",
+    "stdout": "[1,2,4]\n[1,2,3]\n[4,2,1]\n[3,9,15]\n[]\n[1]\n"
+  },
+  "12py": {
+    "hash": "6535b7bc56ae707e929980f23d7aa3ab0f8b9fefbfecd76f232e0b93e2cede7a",
+    "stdout": "[1.0, 2.5, 4.5]\n[1.0, 2.0, 3.0]\n[4.0, 4.0, 4.0]\n[3.0, 14.5, 11.0]\n[]\n[1.0]\n"
+  },
+  "12cpp": {
+    "hash": "04282109b95ebd1afaf579fc9297ca818087a163fd59c37297f430f5fe6b75ad",
+    "stdout": "[1,2.5,4.5]\n[1,2,3]\n[4,4,4]\n[3,14.5,11]\n[]\n[1]\n"
+  },
+  "13py": {
+    "hash": "c70c0409c644f460618d9be2940fca17899d9155d2d81a757fd20138df07ba5e",
+    "stdout": "4\n3\n1\n15\n0\n1\n"
+  },
+  "13cpp": {
+    "hash": "8eb89c940007c79b80e7fc1d0a2b92f08ba1d1818b5c07d09a28fa63501cabd8",
+    "stdout": "4\n3\n1\n15\n0\n1\n"
+  },
+  "14py": {
+    "hash": "8f880e0a67e02119a09718c7b93f34159bcbd04fa7c673b8cdce070062b68c22",
+    "stdout": "4\n1\n4\n2\n0\n1\n"
+  },
+  "14cpp": {
+    "hash": "2df955b881ed3329439214fd469fef0c5019dd46fcd46c86c13c123e76c24e58",
+    "stdout": "4\n1\n4\n2\n0\n1\n"
+  },
+  "15py": {
+    "hash": "199637f78645b33092dac64db32a84f16f1ed128757d26eebbba224e7779384c",
+    "stdout": "[[4], [2, 6], [1, 3, 5, 7]]\n[[1], [2, 2], [3, 4, 4, 3]]\n[]\n[[1]]\n"
+  },
+  "15cpp": {
+    "hash": "78b77262198445bf3d671653699f87ccc9083ade90f6259cdb31409d1dba4f47",
+    "stdout": "[[4],[2,6],[1,3,5,7]]\n[[1],[2,2],[3,4,4,3]]\n[]\n[[1]]\n"
+  },
+  "16py": {
+    "hash": "f714851853b6be6e16e967bf83d5459e3245f5dcbd796dbbc614e313f5b0ec82",
+    "stdout": "3\n3\n3\n0\n1\n"
+  },
+  "16cpp": {
+    "hash": "a4eb0dff2ec62ff2e7452f8a01b688bb50615e90732fd79f1ee8c00cf61cca0e",
+    "stdout": "3\n3\n3\n0\n1\n"
+  },
+  "17py": {
+    "hash": "95a04cce5fd4237d7d6c96fb0fbe3c4e763a1f7a882dc64d7648b30c8d0a12bc",
+    "stdout": "3\n3\n3\n0\n1\n"
+  },
+  "17cpp": {
+    "hash": "1fe59b2c3a7032e44c9be4e57126163b6e95cdd695ec5b4c684e634c025c2e07",
+    "stdout": "3\n3\n3\n0\n1\n"
+  },
+  "18py": {
+    "hash": "2ed8818889c7a193064f553d6a8ba93380a53685d375b3b4792e8c947c3a3a7a",
+    "stdout": "true\nfalse\ntrue\ntrue\ntrue\n"
+  },
+  "18cpp": {
+    "hash": "5b0ec84e4fada256d31889c17acc117678a9a9dcc441a7cb8afa89b5a3990909",
+    "stdout": "true\nfalse\ntrue\ntrue\ntrue\n"
+  },
+  "19py": {
+    "hash": "0f7c7897c213f7bfcabfec6e94c0bdedb9d69cc87239e2f467ddd7d405ceda2c",
+    "stdout": "3\n2\n4\n2\n0\n0\n"
+  },
+  "19cpp": {
+    "hash": "8f990dde9483bdbc3eeece9d82650c91ea3c9267769776b5a472fcd7ee69a9dc",
+    "stdout": "3\n2\n4\n2\n0\n0\n"
+  },
+  "20py": {
+    "hash": "22c2905bacb9a34bda0a46e0b71f4813ee182c581199a5f8dcf88d953fa91e74",
+    "stdout": "42\n-3\n15\n6\n0\n1\n"
+  },
+  "20cpp": {
+    "hash": "99e7166add148a6aa52c8404ac642698292c81a4406e271fbff9a437d1b98b0b",
+    "stdout": "42\n-3\n15\n6\n0\n1\n"
+  },
+  "21py": {
+    "hash": "597e4c947828218325c35815b6d0ccdb3e28b185c67f3bf2b1e3046734464919",
+    "stdout": "6\n7\n2\n0\n1\n"
+  },
+  "21cpp": {
+    "hash": "03f1756fb9b1787f96b39c5ddf91996c9ba7431216401448e36ba2590eba3297",
+    "stdout": "6\n7\n2\n0\n1\n"
+  },
+  "22py": {
+    "hash": "6773881ed3d27f15a2377a8831e5c7151775a1e18abab6de57d9df298c5da17a",
+    "stdout": "7\n20\n10\n0\n1\n"
+  },
+  "22cpp": {
+    "hash": "d7b31d287abde8e986f8afdbed97f2934c0fd0fb4795e49c1760d5245d756338",
+    "stdout": "7\n20\n10\n0\n1\n"
+  },
+  "23py": {
+    "hash": "0249f9c8ea509f39ed3b7adbadcb801f98892abb415e26818ed3559daac13878",
+    "stdout": "2\n1\n2\n0\n1\n"
+  },
+  "23cpp": {
+    "hash": "fad02120ea8ca7b8b8792c0ef2ab970e406c634435c87f95eea518e7e486d457",
+    "stdout": "2\n1\n2\n0\n1\n"
+  },
+  "24py": {
+    "hash": "96d4fc3a5b622e2ad4509d5dcca114ee3cfad1ada2ee94b38a6fc1c1266626aa",
+    "stdout": "true\nfalse\nfalse\ntrue\nfalse\n"
+  },
+  "24cpp": {
+    "hash": "a6d5ac4b022273e6e8da920144e7bed1042c8dcc4bd007da8e509c0bb5fa4e99",
+    "stdout": "true\nfalse\nfalse\ntrue\nfalse\n"
+  },
+  "25py": {
+    "hash": "6e5c7acb7e6184ef4c222859348a3c21004d3013a2fc7f6edc74c74e4d4c413a",
+    "stdout": "[[5, 4, 11, 2], [5, 8, 4, 5]]\n[]\n[]\n[[1]]\n[]\n"
+  },
+  "25cpp": {
+    "hash": "99ae4a858f151e1f1a025090b7a595123613ef68fdd5cbfbaa3220b5ee6e3f4c",
+    "stdout": "[[5,4,11,2],[5,8,4,5]]\n[]\n[]\n[[1]]\n[]\n"
+  },
+  "27py": {
+    "hash": "192b5a8f9f9d53d5348d0555f776fdb2101680f9b5b95045776f06f137aeff80",
+    "stdout": "259\n1776\n123\n74\n0\n1\n"
+  },
+  "27cpp": {
+    "hash": "bc03053242bbd02a12d49e3b44f4a1f7a7a371ba785359940fa73938264be780",
+    "stdout": "259\n1776\n123\n74\n0\n1\n"
+  },
+  "28py": {
+    "hash": "76bb81e938581744638048d38c7e5842477f633d7e39ec281a5828f9fdbe8fdb",
+    "stdout": "[\"1->2->4\", \"1->3->5\"]\n[\"4->2->1\", \"4->2->3\", \"4->6->5\", \"4->6->7\"]\n[\"1->2->3\"]\n[\"0->1->3\", \"0->1->4\", \"0->2->3\", \"0->2->4\"]\n[]\n[\"1\"]\n"
+  },
+  "28cpp": {
+    "hash": "45e6b0b83f2bf2fb41a78caf2d235cf16287b70c017acb0035cb7072bdf6dd1b",
+    "stdout": "[\"1->2->4\",\"1->3->5\"]\n[\"4->2->1\",\"4->2->3\",\"4->6->5\",\"4->6->7\"]\n[\"1->2->3\"]\n[\"0->1->3\",\"0->1->4\",\"0->2->3\",\"0->2->4\"]\n[]\n[\"1\"]\n"
+  },
+  "29py": {
+    "hash": "28d84b3a9d244166631ee04c0d29f67506435a56ffecb48347720d013f0c3f9c",
+    "stdout": "5\n3\n3\n7\n0\n1\n"
+  },
+  "29cpp": {
+    "hash": "772aadb85780834f377f1d0bfd2331268dbb57cf2c4f16b91168849bf44411c6",
+    "stdout": "5\n3\n3\n7\n0\n1\n"
+  },
+  "30py": {
+    "hash": "631b83bbc520d090cd3dc15f18159b5d772826e5f440d994790ce31d59d72d6a",
+    "stdout": "4\n3\n2\n4\n0\n0\n"
+  },
+  "30cpp": {
+    "hash": "74c1420f5db7469bef3d0f1b5be3f34356dcaaa41c2b24904f09c78e2a95ebf6",
+    "stdout": "4\n3\n2\n4\n0\n0\n"
+  },
+  "31py": {
+    "hash": "35fe2d3a999d16af0aa7ae4dcf69031e4ed2cc84959acc34d7da60c9423015e8",
+    "stdout": "\"ecb\"\n\"bce\"\n\"dcb\"\n\"dba\"\n\"\"\n\"b\"\n"
+  },
+  "31cpp": {
+    "hash": "acb1eab0baa90843d84356e4c895dd3481b36acf6d975da98a9d0b7ba52c1a25",
+    "stdout": "\"ecb\"\n\"bce\"\n\"dcb\"\n\"dba\"\n\"\"\n\"b\"\n"
+  },
+  "26py": {
+    "hash": "8389987bd15e6a280b3e175a3ed372fca85ebe05b56f7f85978dcc4bad9ebff5",
+    "stdout": "3\n5\n3\n2\n0\n1\n0\n"
+  },
+  "26cpp": {
+    "hash": "dbfa810fccb2ae9e6fde4339011bdf80a04008e3e4ca1d5749edc3c441e1c943",
+    "stdout": "3\n5\n3\n2\n0\n1\n0\n"
+  },
+  "32py": {
+    "hash": "7bbf4e884ac04e1310ecc879ecb690e23474ef49aae3cbb7cbfc00245439ec46",
+    "stdout": "false\ntrue\nfalse\ntrue\ntrue\nfalse\nfalse\n"
+  },
+  "32cpp": {
+    "hash": "473e525391593bd65da78e27b6b517eeb422b91f7ddc23878c1770e633be01b9",
+    "stdout": "false\ntrue\nfalse\ntrue\ntrue\nfalse\nfalse\n"
+  },
+  "33py": {
+    "hash": "5c030382554e6c4d2d37b106caab80b21927fb30d4817fd884c9ab3f238a8b72",
+    "stdout": "true\nfalse\nfalse\ntrue\ntrue\n"
+  },
+  "33cpp": {
+    "hash": "c5c88740674248f4a9354a29aeb3e8ecc53a446bad94a9090cb01ee9f3bcf9eb",
+    "stdout": "true\nfalse\nfalse\ntrue\ntrue\n"
+  },
+  "35py": {
+    "hash": "a24b30980ca3e2c971564e818c3932662555b0325d8f912fc28b6e90426bff3b",
+    "stdout": "true\ntrue\nfalse\ntrue\ntrue\ntrue\nfalse\n"
+  },
+  "35cpp": {
+    "hash": "179123bc39210b2041a2fbddc9628fb48f1c4ca0364c66609fe8e9a7176cd2f9",
+    "stdout": "true\ntrue\nfalse\ntrue\ntrue\ntrue\nfalse\n"
+  },
+  "37py": {
+    "hash": "02729329edee38a82309fc0e0e1e56afdb8580d0c834533670fc1ef28befadb5",
+    "stdout": "false\ntrue\nfalse\ntrue\ntrue\nfalse\ntrue\n"
+  },
+  "37cpp": {
+    "hash": "478cb991f5a51ae6c466db96c329e314db29927ef1435f2d3a63e3123624a1fa",
+    "stdout": "false\ntrue\nfalse\ntrue\ntrue\nfalse\ntrue\n"
+  },
+  "34py": {
+    "hash": "1dc5f89a105f03423a52ef9bbf75d2e754e72e9f6a97dc3f20b26085f30668dd",
+    "stdout": "[1, 3, 2, 5, null, null, 4]\n[1, 2, null, null, 3]\n[4, 6, 2, 7, 5, 3, 1]\n[]\n[1]\n"
+  },
+  "34cpp": {
+    "hash": "065514ebe72c1f231e0d0aa012ee320faed09ee74ae9b2be919224f0879a9045",
+    "stdout": "[1,3,2,5,null,null,4]\n[1,2,null,null,3]\n[4,6,2,7,5,3,1]\n[]\n[1]\n"
+  },
+  "36py": {
+    "hash": "8839239b66320c91d1b284e05d9fcf5dcf220e7f6f2032e341cb14c8fcc2c117",
+    "stdout": "[8, 4, 12, 2, 6, 10, 14]\n[2, 2, 5, 4, null, 3, 5]\n[]\n[2]\n[1]\n[2, 5, 5]\n"
+  },
+  "36cpp": {
+    "hash": "bb0b3b2a48ad4698ed55a1870abd0f00b7c480eab6b283e6078a718616a70f16",
+    "stdout": "[8,4,12,2,6,10,14]\n[2,2,5,4,null,3,5]\n[]\n[2]\n[1]\n[2,5,5]\n"
+  },
+  "38py": {
+    "hash": "6ff896395ade795d6a22bada7633d8f4c61e68e35518f733c6c35cee78b53a95",
+    "stdout": "[1, null, 2, null, 4, null, 3, null, 5]\n[1, null, 2, null, 3]\n[4, null, 2, null, 1, null, 3, null, 6, null, 5, null, 7]\n[]\n[1]\n"
+  },
+  "38cpp": {
+    "hash": "f58d1e66ec4f399b6c3d32d00d9fd614d9a24068814e7680c31a20af2e141eb7",
+    "stdout": "[1,null,2,null,4,null,3,null,5]\n[1,null,2,null,3]\n[4,null,2,null,1,null,3,null,6,null,5,null,7]\n[]\n[1]\n"
+  },
+  "39py": {
+    "hash": "42836079951006db5ce6b68b995e5e341e7b0823d61b5bd591f4983ee7679efe",
+    "stdout": "true\nfalse\nfalse\ntrue\ntrue\n"
+  },
+  "39cpp": {
+    "hash": "2b9ff46e587b147af21b23ba9bd02d0a8dddcccf6ac7186f0714880465cc0e2b",
+    "stdout": "true\nfalse\nfalse\ntrue\ntrue\n"
+  },
+  "40py": {
+    "hash": "07026f0832f416e0ff9638a12e831a61e980b755bbd53b6aff11d139bbc43db4",
+    "stdout": "2\n1\n-1\n1\n2\n"
+  },
+  "40cpp": {
+    "hash": "8aa9ebdd7fd7933b649a8644a82fe1e6265b1f521426b24f163cb19404cc27b8",
+    "stdout": "2\n1\n-1\n1\n2\n"
+  },
+  "41py": {
+    "hash": "a8e360412e00a140678040f40de901e7c5d08b1b9d18572507a2ac25c98cde57",
+    "stdout": "[6]\n[1, 3]\n[]\n[1]\n[]\n"
+  },
+  "41cpp": {
+    "hash": "9806c14dde279da021c9554ce785687b34266882072504ec1f72e882012ae3d8",
+    "stdout": "[6]\n[1,3]\n[]\n[1]\n[]\n"
+  },
+  "42py": {
+    "hash": "e2e585ded0323f90f30990bb892486ee3a1ebc790bd62d85583919c36b3b5b8d",
+    "stdout": "3\n2\n0\n0\n"
+  },
+  "42cpp": {
+    "hash": "dab640579eed344c0da00cfc274ce4e4a5569bc4d25ced76b676b016ed90a9d2",
+    "stdout": "3\n2\n0\n0\n"
+  },
+  "43py": {
+    "hash": "dbe19e6c1be816fc2115e93e1b0bcbb9ecb559c79dce9995b0f2846a9f92dfcd",
+    "stdout": "\"UR\"\n\"UURR\"\n\"\"\n\"\"\n\"R\"\n"
+  },
+  "43cpp": {
+    "hash": "b0a156c6b2f590152b0ac893ef5134c338b9625a8d380e3de0c2c9e3f7c6057a",
+    "stdout": "\"UR\"\n\"UURR\"\n\"\"\n\"\"\n\"R\"\n"
+  },
+  "44py": {
+    "hash": "6094d356ae30f5cfa383fcbfa0513640790804d53194d8b8035022a0de458e7b",
+    "stdout": "[3, 9, 20, null, null, 15, 7]\n[]\n[1]\n[1, 2]\n"
+  },
+  "44cpp": {
+    "hash": "1f0dbed0ddde4824333dfb9784cd4f2bdcbbb1331fad607a559e43902fb28c82",
+    "stdout": "[3,9,20,null,null,15,7]\n[]\n[1]\n[1,2]\n"
+  },
+  "45py": {
+    "hash": "1813d8f994e0c802fc28a9b567f3a83b144eb62c2be4dde774ccb91b49e64fa5",
+    "stdout": "[3, 9, 20, null, null, 15, 7]\n[]\n[1]\n[1, 2]\n"
+  },
+  "45cpp": {
+    "hash": "20b7560543cdf1a494ed0539e02541fa08de90f76692282fae7bbcdbba9edf26",
+    "stdout": "[3,9,20,null,null,15,7]\n[]\n[1]\n[1,2]\n"
+  },
+  "46py": {
+    "hash": "a8ebda60ec4d2ad977b6f4a58a4eb80d627ab1ab6ce3786608f186af07dbe8a5",
+    "stdout": "[3, 9, 20, null, null, 15, 7]\n[]\n[1]\n[1, 2]\n"
+  },
+  "46cpp": {
+    "hash": "ba2071bf8d72199d107f7b15d7a55603ecc62e2e8c7a836344838e60e9f9073a",
+    "stdout": "[3,9,20,null,null,15,7]\n[]\n[1]\n[1,2]\n"
+  },
+  "47py": {
+    "hash": "abc12ac0b7af796c828f29465a05f5eb2f92be2bd5967c21d998ce4841bd17f1",
+    "stdout": "[1, 2, 3, 4, null, null, 5]\n[1, null, 2, 3]\n[-12, null, 20]\n[]\n[1]\n"
+  },
+  "47cpp": {
+    "hash": "938849870c193f2debc572f8dba86c572ecc769bab79974ebb4624c1d65a78ae",
+    "stdout": "[1,2,3,4,null,null,5]\n[1,null,2,3]\n[-12,null,20]\n[]\n[1]\n"
+  },
+  "48py": {
+    "hash": "521e4ffc8b6462ea0e7d6268c6227eb5d63546c0f5b31f15d507f7e6f10f9184",
+    "stdout": "[4, 2]\n[4, 3]\n[]\n[]\n[]\n"
+  },
+  "48cpp": {
+    "hash": "617222cdf67733e1627457305d5287c2b43dce34532a0dc103879fe79f3d5b86",
+    "stdout": "[4,2]\n[4,3]\n[]\n[]\n[]\n"
+  },
+  "49py": {
+    "hash": "ef679c2eb282a90bfc5678ae9db9ee5230f4b25bacc2d702009e7701736737e3",
+    "stdout": "[1, 2, 4, 5, 3]\n[1, 3, 2]\n[4, 2, 1, 3, 5, 7, 6]\n[]\n[1]\n"
+  },
+  "49cpp": {
+    "hash": "78860ed89362cf062141f4c8a5226c69810e6a256da8dec9359ed2151643837d",
+    "stdout": "[1,2,4,5,3]\n[1,3,2]\n[4,2,1,3,5,7,6]\n[]\n[1]\n"
+  },
+  "50py": {
+    "hash": "2a42479082f40e02253dc4a9ebe92552b92d69cd1929d8b04a26938fe9a6766d",
+    "stdout": "[4, 2, 1, 3, 7]\n[4, 2, 1, 3, 5]\n[1, 2]\n[]\n[1]\n"
+  },
+  "50cpp": {
+    "hash": "d472d64d3f9feb9f4c178917fb9ff75416dc4aa3906029de91380eb0d5bc1c3e",
+    "stdout": "[4,2,1,3,7]\n[4,2,1,3,5]\n[1,2]\n[]\n[1]\n"
+  },
+  "51py": {
+    "hash": "0f00324538736ff7cb0308d4406d16fd22e5c50fc50996e2917a376fe5d168a4",
+    "stdout": "[4, 2, 5, 3, 7]\n[4, 2, 1, 3, 5]\n[3, 2]\n[]\n[1]\n"
+  },
+  "51cpp": {
+    "hash": "47efb12b5d00b8259789e285b32c6f6bf3c3254187249f47992dbd464b0c436f",
+    "stdout": "[4,2,5,3,7]\n[4,2,1,3,5]\n[3,2]\n[]\n[1]\n"
+  },
+  "52py": {
+    "hash": "4c97971c993be4095c87d19cf91c888af93bdfa3cbfe4226b8b94c0771f69e1b",
+    "stdout": "[[4], [2], [1, 5, 6], [3], [7]]\n[[4], [2], [1], [3], [5]]\n[[1, 3], [2]]\n[]\n[[1]]\n"
+  },
+  "52cpp": {
+    "hash": "aaf85a4999fed1fc1836ef754511b3276ba394cf9e95ff98e1fc9774aa66c6df",
+    "stdout": "[[4],[2],[1,5,6],[3],[7]]\n[[4],[2],[1],[3],[5]]\n[[1,3],[2]]\n[]\n[[1]]\n"
+  },
+  "53py": {
+    "hash": "ef6fbe0374c165717291143eb61d431c3d4f18ab73908471ae47ab29142b725c",
+    "stdout": "[1, 3, 7, 2, 6, 5, 4]\n[1, 3, 5, 2, 4]\n[1, 2, 3]\n[]\n[1]\n"
+  },
+  "53cpp": {
+    "hash": "986f3f780d97d4e93660a6cb8e058e38f4633cc1176af8323b401408c5d1733f",
+    "stdout": "[1,3,7,2,6,5,4]\n[1,3,5,2,4]\n[1,2,3]\n[]\n[1]\n"
+  },
+  "54py": {
+    "hash": "e58bcda8a9a7c1007aa4a13d59cd58eedfa6f73ffe2fb59e0a874b931b5a5023",
+    "stdout": "[2, 1, 3]\n[]\n[]\n[1]\n[]\n"
+  },
+  "54cpp": {
+    "hash": "1d2ea253537be8e4cfea9ed8879516a455e4d5ae4e919115833f5593cc0d137c",
+    "stdout": "[2,1,3]\n[]\n[]\n[1]\n[]\n"
+  },
+  "55py": {
+    "hash": "4d813cb9095ba41c0996b6380aa9558a7e3f20cbf2f643361fe3abccdc8e26e6",
+    "stdout": "[4, 2, 6, 1, 3, 5, 7]\n[4, 2, 6, 1, 3, 5, 7, null, null, null, null, null, null, null, 8]\n[3]\n[1]\n[1, 0]\n"
+  },
+  "55cpp": {
+    "hash": "689ea7935361a69a1e567495ed25d8a1db3605dd5200b9e1eda2419c95a10fcb",
+    "stdout": "[4,2,6,1,3,5,7]\n[4,2,6,1,3,5,7,null,null,null,null,null,null,null,8]\n[3]\n[1]\n[1,0]\n"
+  },
+  "56py": {
+    "hash": "f59eb683e5cb1d8ff1bbc457c627466d68b0f9cddfdf0a5ac60eb0e1ee24d031",
+    "stdout": "[4, 3, 6, 1, null, 5, 7]\n[4, 2, 6, 1, 3, 5, 7]\n[]\n[]\n[1]\n"
+  },
+  "56cpp": {
+    "hash": "f4239422f14cd9c5f632bd3a7fc16b32f66d401d18817f0bf45ba4f74fb42ab9",
+    "stdout": "[4,3,6,1,null,5,7]\n[4,2,6,1,3,5,7]\n[]\n[]\n[1]\n"
+  },
+  "57py": {
+    "hash": "aa304ebdba7bb2257d54f6136681a250edf0d7736c7bc33d1d68c02a2ea70e59",
+    "stdout": "[6, 4]\n[2, 2]\n[-1, 7]\n[-1, -1]\n[1, 1]\n[1, -1]\n"
+  },
+  "57cpp": {
+    "hash": "30957c24378d6a0bb0f23dce8500feafe99b25be1a607c459424171903f296c7",
+    "stdout": "[6,4]\n[2,2]\n[-1,7]\n[-1,-1]\n[1,1]\n[1,-1]\n"
+  },
+  "58py": {
+    "hash": "d0fc42966e31895e89398154bcc78d581970c3abd90528463200e19c28818133",
+    "stdout": "false\ntrue\nfalse\ntrue\ntrue\n"
+  },
+  "58cpp": {
+    "hash": "7c06e1e67a0095550bfd1be5a1dfb8db828f45f849679a618917dc8234c8473f",
+    "stdout": "false\ntrue\nfalse\ntrue\ntrue\n"
+  },
+  "59py": {
+    "hash": "78c10945ff47e090d11f7d1c0d82be288f7ad1e308ffee0611d74144362426c6",
+    "stdout": "2\n6\n4\n-1\n1\n"
+  },
+  "59cpp": {
+    "hash": "b1f93969369de8dd89dfcb832434c547a85e10f8c0c9acb2f8d68ccec4023e62",
+    "stdout": "2\n6\n4\n-1\n1\n"
+  },
+  "60py": {
+    "hash": "4b28023d8f781990ab6c9bcfc5a7643cbda783cb8c4cb9d4152d33d02e96af55",
+    "stdout": "2\n-1\n-1\n1\n-1\n"
+  },
+  "60cpp": {
+    "hash": "5dcfa08b6e1b5729759da1e7868fb6b43d8a0afd1be650d0598f9cc9e6938cd0",
+    "stdout": "2\n-1\n-1\n1\n-1\n"
+  },
+  "61py": {
+    "hash": "302d4bbda1e6b2f5cee00c48b616ac4c340a6324a85a07b45f6cc8c760f578be",
+    "stdout": "3\n-1\n-1\n-1\n1\n"
+  },
+  "61cpp": {
+    "hash": "6a501f8a62585ffcc258b9a2ab123452abce08d8dc99add05a01af1f838f6eab",
+    "stdout": "3\n-1\n-1\n-1\n1\n"
+  },
+  "62py": {
+    "hash": "ce4ffe7eaf0d8394db8e8168cf1b313556f70f429d6eb7c4a6d6788bec2097b9",
+    "stdout": "[8, 5, 10, 1, 7, null, 12]\n[1, null, 2, null, 3]\n[]\n[1]\n"
+  },
+  "62cpp": {
+    "hash": "e228681872ad7038e0f6f382fd641b2b00fa5a6b28c81a3b4015ed2355df16e2",
+    "stdout": "[8,5,10,1,7,null,12]\n[1,null,2,null,3]\n[]\n[1]\n"
+  },
+  "63py": {
+    "hash": "35d0953971e9c484513dc5c1fa791543e89c40e29c565baca244a98933066436",
+    "stdout": "[0, -3, 9, -10, null, 5]\n[2, 1]\n[]\n[1]\n"
+  },
+  "63cpp": {
+    "hash": "47d6efa846d7415e554cdf4998fa385ce0b85030d0fe165138f416f22d528c9e",
+    "stdout": "[0,-3,9,-10,null,5]\n[2,1]\n[]\n[1]\n"
+  },
+  "64py": {
+    "hash": "2a17e31fe0b78c3dedc41a81a32c917e9a031e1740069ce79324602e44e9a09b",
+    "stdout": "[4, 2, 6, 1, 3, 5, 7]\n[3, 2, 4, 1]\n[5, 3, 8, 2]\n[]\n[1]\n"
+  },
+  "64cpp": {
+    "hash": "42f233dd7b2fc4c4ffda58859c045821d4c7feabfb9db987ad640216a70565b1",
+    "stdout": "[4,2,6,1,3,5,7]\n[3,2,4,1]\n[5,3,8,2]\n[]\n[1]\n"
+  },
+  "65py": {
+    "hash": "caf5c4e4037567d5888b6e880774549a2dc231204de715c8dbd7ff222f1d4312",
+    "stdout": "[1, 2, 3, 4, 5, 6, 7]\n[1, 2, 3, 4]\n[2, 3, 5, 8]\n[]\n[1]\n"
+  },
+  "65cpp": {
+    "hash": "2c224b989727b671e97e1f3ee56e0c6c70c2f09bcf5f9b996018e8814eea4dfd",
+    "stdout": "[1,2,3,4,5,6,7]\n[1,2,3,4]\n[2,3,5,8]\n[]\n[1]\n"
+  },
+  "66py": {
+    "hash": "4637529912f6cd11e921512c4b5a1d1b5ef40a23446dc411b4e592652c206296",
+    "stdout": "true\nfalse\nfalse\nfalse\n"
+  },
+  "66cpp": {
+    "hash": "1b322ad453a7c53aed03fe9eb919e5f6925be8f7e6cd63bd241f6fcf99220fdd",
+    "stdout": "true\nfalse\nfalse\nfalse\n"
+  },
+  "67py": {
+    "hash": "aad34952c8872f8248b364dc64f0f7eb43e20465ff69e6b890527e37dd2cafd2",
+    "stdout": "[2, 1, 4, null, null, 3]\n[3, 1, null, null, 2]\n[]\n[1]\n"
+  },
+  "67cpp": {
+    "hash": "37eb03bba79bf4e27415e1bcd9bc19661b201d00a45c3437091816b18b9fde34",
+    "stdout": "[2,1,4,null,null,3]\n[3,1,null,null,2]\n[]\n[1]\n"
+  },
+  "68py": {
+    "hash": "28add0f125d5565e0733f2d0319ed0876475b458fd1e38863d07f62db2b9240b",
+    "stdout": "3\n7\n1\n0\n1\n"
+  },
+  "68cpp": {
+    "hash": "de12237e7c925b56ef70499c9695f9e47441fbe89175e7ed37cba944d77d31e0",
+    "stdout": "3\n7\n1\n0\n1\n"
+  },
+  "69py": {
+    "hash": "febcca04a290d135d1821d3b93e8f87452122ff6eb81660e786ab0933b5aa767",
+    "stdout": "[4, 2, 5, null, 3]\n[]\n[]\n[1]\n"
+  },
+  "69cpp": {
+    "hash": "7dd16f741e24d221d60d6c91dc34249d411f33173214b4b9e5335599355c5b57",
+    "stdout": "[4,2,5,null,3]\n[]\n[]\n[1]\n"
+  }
+}

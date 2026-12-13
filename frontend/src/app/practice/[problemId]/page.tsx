@@ -1,0 +1,535 @@
+"use client";
+import { sourceLabel } from "@/lib/api";
+import { useState, useEffect, useRef, useCallback, use } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Timer,
+  RotateCcw,
+  Play,
+  Send,
+  PanelRightClose,
+  PanelRightOpen,
+  BookOpen,
+  LockKeyhole,
+  AlertCircle,
+  ExternalLink,
+  Lightbulb,
+  Code2,
+  ListChecks,
+  RefreshCw,
+} from "lucide-react";
+import {
+  api,
+  clock,
+  type Run,
+  type Lang,
+  type Detail,
+  type Verdict,
+} from "@/lib/api";
+import { analyze, type Issue } from "@/lib/syntaxRulesEngine";
+import { useWorkspaceStore as useSession } from "@/store/useWorkspaceStore";
+import { useNav } from "@/components/Navbar";
+import MemoryEditor from "@/components/MuscleMemoryEditor";
+import Coach from "@/components/LiveSyntaxCoachStrip";
+import LogicLog from "@/components/HinglishLogicLog";
+import Visualizer from "@/components/TreeVisualizer";
+import Modal from "@/components/MasteryVerdictModal";
+export default function Page({
+  params,
+}: {
+  params: Promise<{ problemId: string }>;
+}) {
+  const { problemId } = use(params);
+  const [d, data] = useState<Detail>(),
+    [err, error] = useState("");
+  const preview = useNav((s) => s.preview);
+  useEffect(() => {
+    api<Detail>("problems/" + problemId)
+      .then(data)
+      .catch((e) => error(e.message));
+  }, [problemId]);
+  if (!d)
+    return (
+      <div className="centered">{err || <RefreshCw className="spin" />}</div>
+    );
+  if (!preview && d.status === "LOCKED")
+    return (
+      <div className="centered">
+        <LockKeyhole />
+        <h2>Problem locked</h2>
+        <p>Master the previous problem or switch on Unlock all to preview.</p>
+        <Link href="/" className="outline">
+          Back to dashboard
+        </Link>
+      </div>
+    );
+  return <Workspace key={problemId} data={d} />;
+}
+const stages = ["Ghost & guided", "Guardrail", "Blind mastery"];
+function Workspace({ data: d }: { data: Detail }) {
+  const p = d.problem,
+    id = p.id;
+  const {
+    stage,
+    language: lang,
+    timer,
+    errors,
+    hints,
+    set,
+    reset,
+    active,
+    started,
+  } = useSession();
+  const router = useRouter();
+  const [code, edit] = useState(""),
+    [line, move] = useState(1),
+    [version, bump] = useState(0),
+    [issues, mark] = useState<Issue[]>([]),
+    [jump, to] = useState({ line: 0 }),
+    [result, results] = useState<Run>(),
+    [verdict, judge] = useState<Verdict>(),
+    [modal, show] = useState(false),
+    [err, error] = useState(""),
+    [busy, wait] = useState(false),
+    [idx, pick] = useState(0),
+    [log, expand] = useState(true),
+    [mobile, tab] = useState(0),
+    [confirming, confirm] = useState<null | (() => void)>(null),
+    [tested, tests] = useState(false);
+  const seen = useRef(new Set<string>()),
+    testRef = useRef<HTMLDivElement>(null);
+  const blind = stage === 3 && !verdict;
+  const begin = useCallback(
+    (level: number, l: Lang) => {
+      localStorage.lang = l;
+      reset(level, l);
+      edit(p[`starter_code_${l}`]);
+      move(l === "py" ? 3 : 4);
+      bump((v) => v + 1);
+      pick(0);
+      show(false);
+      mark([]);
+      results(undefined);
+      judge(undefined);
+      error("");
+      tests(false);
+      seen.current.clear();
+      to({ line: 0 });
+      tab(1);
+    },
+    [p, reset],
+  );
+  useEffect(() => {
+    begin(d.progress.current_stage, localStorage.lang === "py" ? "py" : "cpp");
+  }, [begin, d.progress.current_stage]);
+  useEffect(() => {
+    if (!active) return;
+    const t = setInterval(
+      () => set({ timer: Math.floor((Date.now() - started) / 1000) }),
+      500,
+    );
+    return () => clearInterval(t);
+  }, [active, set, started]);
+  const hint = useCallback(() => {
+    if (useSession.getState().active)
+      set({ hints: useSession.getState().hints + 1 });
+  }, [set]);
+  const check = useCallback(
+    (final = false) => {
+      const found = analyze(code, lang, final);
+      mark(found);
+      for (const i of found) {
+        const key = i.line + i.category;
+        if (seen.current.has(key)) continue;
+        seen.current.add(key);
+        api("mistakes", {
+          problem_id: id,
+          language: lang,
+          error_category: i.category,
+          error_message_hinglish: i.message,
+          code_snippet: code.split("\n")[i.line - 1]?.slice(0, 480) || "",
+        }).catch(() => error("Could not save syntax history."));
+      }
+      set({ errors: seen.current.size });
+      return seen.current.size;
+    },
+    [code, lang, set, id],
+  );
+  useEffect(() => {
+    if (!version || !active || busy) return;
+    if (code === p[`starter_code_${lang}`]) {
+      mark([]);
+      return;
+    }
+    const t = setTimeout(() => check(), 300);
+    return () => clearTimeout(t);
+  }, [check, version, active, busy, lang, code, p]);
+  function change(level: number, l: Lang) {
+    const go = () => begin(level, l);
+    if (active && code !== p[`starter_code_${lang}`]) confirm(() => go);
+    else go();
+  }
+  async function execute(submit: boolean) {
+    if (busy) return;
+    wait(true);
+    error("");
+    const count = check(true);
+    try {
+      const run = await api<Run>("execute", {
+        problem_id: id,
+        code,
+        language: lang,
+        stage,
+      });
+      results(run);
+      pick(
+        Math.max(
+          0,
+          run.results.findIndex((r) => !r.passed),
+        ),
+      );
+      tests(true);
+      if (run.error && /error|invalid syntax/i.test(run.error)) {
+        seen.current.add("compiler");
+        set({ errors: seen.current.size });
+      }
+      if (submit) {
+        const v = await api<Verdict>("attempts", {
+          run_id: run.run_id,
+          syntax_error_count: Math.max(count, seen.current.size),
+          hint_count: useSession.getState().hints,
+          time_taken_sec: timer,
+        });
+        set({ active: false });
+        judge(v);
+        show(true);
+        expand(true);
+        useNav.getState().load();
+      } else tab(0);
+      setTimeout(
+        () => testRef.current?.scrollIntoView({ block: "nearest" }),
+        100,
+      );
+    } catch (e) {
+      error((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  const c = p.test_cases_json[idx],
+    actual = result?.results[idx],
+    tree = (
+      [44, 45, 46, 63, 62].includes(id)
+        ? idx === 0
+          ? p.sample_tree_array_json
+          : c.expected
+        : c.input[0]
+    ) as (number | null)[];
+  if (!version) return null;
+  return (
+    <main className="workspace">
+      <div className="wsbar">
+        <Link className="row" href="/">
+          <ChevronLeft size={16} />
+          Roadmap
+        </Link>
+        <ChevronRight size={14} />
+        <span>{d.pattern.name}</span>
+        <span className="wscount">{id} / 69</span>
+        <div className="wsstages">
+          {stages.map((name, i) => (
+            <button
+              key={name}
+              disabled={busy}
+              onClick={() => stage !== i + 1 && change(i + 1, lang)}
+              className={stage === i + 1 ? "chosen" : ""}
+            >
+              <span>{i + 1}</span>
+              {name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mobiletabs">
+        {["Problem", "Code", "Logic log"].map((x, i) => (
+          <button
+            key={x}
+            onClick={() => {
+              expand(true);
+              tab(i);
+            }}
+            className={mobile === i ? "chosen" : ""}
+          >
+            {x}
+          </button>
+        ))}
+      </div>
+      <div className={"ide " + (log ? "" : "collapsed")}>
+        <aside className={"pane leftpane " + (mobile === 0 ? "mobile" : "")}>
+          <div className="panehead">
+            <BookOpen />
+            Problem{" "}
+            <a
+              className="row"
+              href={p.external_url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {sourceLabel(p)}
+              <ExternalLink size={13} />
+            </a>
+          </div>
+          <div className="scroll description">
+            <div className="between">
+              <em className={p.difficulty}>{p.difficulty}</em>
+              <small>{d.variation.name}</small>
+            </div>
+            <h2>{p.title}</h2>
+            <p>{p.description}</p>
+            <small>
+              Implement <code>Solution.solve</code>. TreeNode provides val,
+              left, right and next. Standard libraries are included.
+            </small>
+            {!blind && (
+              <div className="diff">
+                <b>
+                  <Lightbulb size={15} />
+                  Core template se kya badla?
+                </b>
+                <p>
+                  {p.line_explanations_hinglish_json[0].template_diff_hinglish}
+                </p>
+                {stage === 1 && (
+                  <details>
+                    <summary>Core pattern</summary>
+                    <p>{d.pattern.core_template_hinglish_summary}</p>
+                    <pre>{d.pattern[`core_template_${lang}`]}</pre>
+                  </details>
+                )}
+              </div>
+            )}
+            <Visualizer key={idx} tree={tree} />
+            <div ref={testRef} className="testbox">
+              <h3>
+                <ListChecks />
+                Test cases
+              </h3>
+              <div className="casebtns">
+                {p.test_cases_json.map((_, i) => (
+                  <button
+                    key={i}
+                    className={
+                      (idx === i ? "chosen " : "") +
+                      (result
+                        ? result.results[i].passed
+                          ? "green"
+                          : "danger"
+                        : "")
+                    }
+                    onClick={() => pick(i)}
+                  >
+                    Case {i + 1}
+                  </button>
+                ))}
+              </div>
+              <small>Input arguments</small>
+              <pre>{JSON.stringify(c.input)}</pre>
+              <small>Expected</small>
+              <pre>{JSON.stringify(c.expected)}</pre>
+              {actual && (
+                <>
+                  <small>Actual</small>
+                  <pre className={actual.passed ? "green" : "danger"}>
+                    {JSON.stringify(actual.actual)}
+                  </pre>
+                </>
+              )}
+              {result?.error && (!blind || verdict) && (
+                <pre className="danger">
+                  {result.hint + "\n" + result.error}
+                </pre>
+              )}
+            </div>
+          </div>
+        </aside>
+        <section className={"pane codepane " + (mobile === 1 ? "mobile" : "")}>
+          <div className="panehead">
+            <Code2 />
+            <select
+              aria-label="Language"
+              disabled={busy}
+              value={lang}
+              onChange={(e) => change(stage, e.target.value as Lang)}
+            >
+              <option value="cpp">C++</option>
+              <option value="py">Python</option>
+            </select>
+            <span className="spacer" />
+            <span className="row">
+              <Timer size={15} />
+              {clock(timer)}
+            </span>
+            <span className="row danger" title="Unique syntax errors">
+              <AlertCircle size={15} />
+              {blind ? "–" : errors}
+            </span>
+            <button
+              aria-label="Reset attempt"
+              disabled={busy}
+              onClick={() => change(stage, lang)}
+            >
+              <RotateCcw size={15} />
+            </button>
+            {!log && (
+              <button aria-label="Open logic log" onClick={() => expand(true)}>
+                <PanelRightOpen size={17} />
+              </button>
+            )}
+          </div>
+          <div className="editorwrap">
+            <MemoryEditor
+              key={version}
+              lang={lang}
+              value={code}
+              stage={verdict ? 2 : stage}
+              initial={lang === "cpp" ? 4 : 3}
+              readOnly={busy || !!verdict}
+              jump={jump}
+              ghost={p[`ghost_template_${lang}`]}
+              issues={issues}
+              onChange={(v) => {
+                edit(v);
+                results(undefined);
+                error("");
+                tests(false);
+              }}
+              onLine={move}
+            />
+          </div>
+          {err && <div className="notice danger">{err}</div>}
+          {tested && result && (
+            <div className="notice">
+              <span className={result.passed ? "green" : "danger"}>
+                {result.results.filter((r) => r.passed).length}/
+                {result.results.length} tests passed
+              </span>{" "}
+              ·{" "}
+              {result.runner === "reference"
+                ? "Verified reference match"
+                : result.runner}
+            </div>
+          )}
+          <Coach issues={issues} blind={blind} jump={(line) => to({ line })} />
+          <div className="codeactions">
+            <small>
+              {stage === 2
+                ? `${hints} hint${hints === 1 ? "" : "s"}`
+                : stage === 1
+                  ? "Guided mode"
+                  : "Blind mode"}
+            </small>
+            {verdict ? (
+              <>
+                <button className="outline" onClick={() => show(true)}>
+                  Verdict
+                </button>
+                <button className="primary" onClick={() => begin(stage, lang)}>
+                  New attempt
+                </button>
+              </>
+            ) : (
+              <>
+                {!blind && (
+                  <button
+                    disabled={busy}
+                    className="outline"
+                    onClick={() => execute(false)}
+                  >
+                    <Play size={14} />
+                    Run
+                  </button>
+                )}
+                <button
+                  disabled={busy}
+                  className="primary"
+                  onClick={() => execute(true)}
+                >
+                  <Send size={15} />
+                  {busy ? "Checking…" : "Submit"}
+                </button>
+              </>
+            )}
+          </div>
+        </section>
+        {log && (
+          <aside className={"pane rightpane " + (mobile === 2 ? "mobile" : "")}>
+            <div className="panehead">
+              <Lightbulb />
+              Logic log <span className="badge">Hinglish</span>
+              <button
+                aria-label="Collapse logic log"
+                className="ml-auto"
+                onClick={() => expand(false)}
+              >
+                <PanelRightClose size={17} />
+              </button>
+            </div>
+            <div className="scroll logbody">
+              <LogicLog
+                key={version}
+                steps={p.line_explanations_hinglish_json}
+                lang={lang}
+                stage={stage}
+                value={code}
+                line={line}
+                hint={hint}
+                review={!!verdict}
+              />
+            </div>
+          </aside>
+        )}
+      </div>
+      {modal && verdict && result && (
+        <Modal
+          run={result}
+          verdict={verdict}
+          close={() => show(false)}
+          again={() => begin(stage, lang)}
+          next={() =>
+            verdict.mastered
+              ? router.push(id === 69 ? "/" : "/practice/" + (id + 1))
+              : begin(stage + 1, lang)
+          }
+        />
+      )}
+      {confirming && (
+        <div className="overlay">
+          <div className="panel modal">
+            <h2>Start a new attempt?</h2>
+            <p>
+              Your current code and timer will reset. Logged mistakes stay in
+              your practice history.
+            </p>
+            <div className="row">
+              <button className="outline" onClick={() => confirm(null)}>
+                Cancel
+              </button>
+              <button
+                className="primary"
+                onClick={() => {
+                  confirming();
+                  confirm(null);
+                }}
+              >
+                Start fresh
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

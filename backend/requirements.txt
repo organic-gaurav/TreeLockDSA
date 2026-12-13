@@ -1,0 +1,7 @@
+fastapi==0.168.0
+httpx==0.28.1
+pydantic==2.14.4
+python-dotenv==1.2.4
+SQLAlchemy==2.1.10
+uvicorn==0.56.0
+wasmtime==39.0.0
