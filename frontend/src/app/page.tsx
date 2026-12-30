@@ -1,6 +1,6 @@
 "use client";
 import { sourceLabel } from "@/lib/api";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -62,14 +62,32 @@ export default function Dashboard() {
   const [q, query] = useState(""),
     [filters, show] = useState(false),
     [f, filter] = useState(["", "", "", ""]),
-    [opened, toggle] = useState<number[]>([]);
+    [opened, toggle] = useState<number[]>([]),
+    searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
-      if (e.key === "Escape") show(false);
+      const target = e.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+      ) {
+        if (e.key === "Escape" && target === searchRef.current && q) {
+          query("");
+        }
+        return;
+      }
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        searchRef.current?.focus();
+      } else if (e.key === "Escape") {
+        if (filters) show(false);
+        else if (q) query("");
+      }
     };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
-  }, []);
+  }, [filters, q]);
   if (!s)
     return (
       <main className="centered">
@@ -114,6 +132,11 @@ export default function Dashboard() {
         .filter((v) => v.problems.length),
     }))
     .filter((g) => g.variations.length);
+  const matchingProblems = groups.reduce(
+    (n, g) =>
+      n + g.variations.reduce((a, v) => a + v.problems.length, 0),
+    0,
+  );
   function reset() {
     query("");
     filter(["", "", "", ""]);
@@ -135,7 +158,14 @@ export default function Dashboard() {
             </span>
             <span>{s.percent}%</span>
           </div>
-          <div className="bar">
+          <div
+            className="bar"
+            role="progressbar"
+            aria-label="Overall mastery"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={s.percent}
+          >
             <i style={{ width: s.percent + "%" }} />
           </div>
           <Link href={"/practice/" + next.id} className="primary">
@@ -154,9 +184,12 @@ export default function Dashboard() {
               <label className="search">
                 <Search size={17} />
                 <input
+                  ref={searchRef}
                   value={q}
-                  placeholder="Search problems..."
-                  aria-label="Search problems"
+                  placeholder="Search patterns or problems..."
+                  aria-label="Search patterns or problems"
+                  aria-keyshortcuts="/"
+                  title="Search patterns or problems (press /)"
                   onChange={(e) => {
                     query(e.target.value);
                     toggle([]);
@@ -170,13 +203,15 @@ export default function Dashboard() {
               </label>
               <button
                 className={"outline " + (count ? "tinted" : "")}
+                aria-expanded={filters}
+                aria-controls="dashboard-filters"
                 onClick={() => show(!filters)}
               >
                 <SlidersHorizontal size={16} />
                 Filters{count ? ` (${count})` : ""}
               </button>
               {filters && (
-                <div className="pop filters">
+                <div className="pop filters" id="dashboard-filters">
                   <div className="between">
                     <strong>Filter problems</strong>
                     <button
@@ -231,16 +266,23 @@ export default function Dashboard() {
             </div>
           </div>
           {active && (
-            <div className="between matches">
-              {groups.reduce(
-                (n, g) =>
-                  n + g.variations.reduce((a, v) => a + v.problems.length, 0),
-                0,
-              )}{" "}
-              matching problems<button onClick={reset}>Clear all</button>
+            <div className="between matches" role="status" aria-live="polite">
+              <span>
+                {matchingProblems} matching problems
+              </span>
+              <button onClick={reset}>Clear all</button>
             </div>
           )}
-          {groups.map((g) => {
+          {active && groups.length === 0 ? (
+            <div className="panel no-results" role="status">
+              <Search size={20} />
+              <strong>No matching problems</strong>
+              <p>Try a different search or clear the selected filters.</p>
+              <button className="outline" onClick={reset}>
+                Clear search and filters
+              </button>
+            </div>
+          ) : groups.map((g) => {
             const Icon = icons[g.id - 1],
               color = colors[g.id - 1],
               open = active ? !opened.includes(g.id) : opened.includes(g.id),
@@ -282,7 +324,14 @@ export default function Dashboard() {
                       {g.total} problems
                     </small>
                   </span>
-                  <span className="patternprogress">
+                  <span
+                    className="patternprogress"
+                    role="progressbar"
+                    aria-label={`${g.name} mastery`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={g.percent}
+                  >
                     <small>
                       {g.mastered} / {g.total}
                     </small>

@@ -463,6 +463,18 @@ select:focus {
 .purple {
   color: var(--purple);
 }
+.no-results {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 14px;
+}
+.no-results > svg {
+  color: var(--purple);
+}
+.no-results .outline {
+  margin-top: 3px;
+}
 .pattern,
 .panel {
   background: var(--panel);
