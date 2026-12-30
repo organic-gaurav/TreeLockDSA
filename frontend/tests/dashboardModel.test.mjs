@@ -243,6 +243,7 @@ test("returns empty values for missing dashboard search parameters", () => {
 test("ignores unsupported sort parameters and uses course order", () => {
   assert.equal(parseDashboardSearch("?sort=unexpected").sort, "course");
   assert.equal(parseDashboardSearch("?sort=review").sort, "review");
+  assert.equal(parseDashboardSearch("?sort=mastery").sort, "mastery");
 });
 
 test("restores due-only roadmap searches from the URL", () => {
@@ -331,6 +332,18 @@ test("sorts patterns by review-needed problems with stable course order", () => 
   assert.deepEqual(
     sortPatterns([tied, patterns[0]], "review").map((pattern) => pattern.id),
     [1, 2],
+  );
+});
+
+test("sorts patterns by mastery with course order as a tie breaker", () => {
+  const input = [
+    { ...patterns[0], id: 2, percent: 75 },
+    { ...patterns[0], id: 3, percent: 100 },
+    { ...patterns[0], id: 1, percent: 75 },
+  ];
+  assert.deepEqual(
+    sortPatterns(input, "mastery").map((pattern) => pattern.id),
+    [3, 1, 2],
   );
 });
 
