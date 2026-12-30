@@ -73,6 +73,7 @@ export default function Dashboard() {
     [filters, show] = useState(false),
     [f, filter] = useState(["", "", "", ""]),
     [sort, setSort] = useState<PatternSort>("course"),
+    [dueOnly, setDueOnly] = useState(false),
     [opened, toggle] = useState<number[]>([]),
     searchRef = useRef<HTMLInputElement>(null),
     [urlReady, setUrlReady] = useState(false);
@@ -81,17 +82,18 @@ export default function Dashboard() {
     query(state.query);
     filter(state.filters);
     setSort(state.sort);
+    setDueOnly(state.dueOnly);
     setUrlReady(true);
   }, []);
   useEffect(() => {
     if (!urlReady) return;
-    const search = formatDashboardSearch(q, f, sort);
+    const search = formatDashboardSearch(q, f, sort, dueOnly);
     window.history.replaceState(
       null,
       "",
       `${window.location.pathname}${search}${window.location.hash}`,
     );
-  }, [f, q, sort, urlReady]);
+  }, [dueOnly, f, q, sort, urlReady]);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
       const target = e.target;
@@ -132,13 +134,14 @@ export default function Dashboard() {
     due = s.reviews.filter((r) => r.due),
     insights = getDashboardInsights(s);
   const count = f.filter(Boolean).length;
-  const active = !!q.trim() || !!count;
+  const active = !!q.trim() || !!count || dueOnly;
   const groups = sortPatterns(
     filterPatterns(s.patterns, q, {
       pattern: f[0],
       difficulty: f[1],
       platform: f[2],
       status: f[3],
+      dueIds: dueOnly ? due.map((review) => review.id) : undefined,
     } satisfies DashboardFilters),
     sort,
   );
@@ -151,6 +154,7 @@ export default function Dashboard() {
   function reset() {
     query("");
     filter(["", "", "", ""]);
+    setDueOnly(false);
     toggle([]);
   }
   function toggleAll() {
@@ -228,6 +232,13 @@ export default function Dashboard() {
                 {allExpanded ? "Collapse all" : "Expand all"}
               </button>
               <div className="tools">
+                <button
+                  className={"outline " + (dueOnly ? "tinted" : "")}
+                  aria-pressed={dueOnly}
+                  onClick={() => setDueOnly((value) => !value)}
+                >
+                  Due reviews
+                </button>
                 <select
                   aria-label="Sort patterns"
                   value={sort}

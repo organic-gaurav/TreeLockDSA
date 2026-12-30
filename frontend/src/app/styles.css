@@ -1407,6 +1407,11 @@ pre {
   .tools .search {
     width: auto;
     flex: 1;
+    flex-basis: 100%;
+    order: 1;
+  }
+  .tools {
+    flex-wrap: wrap;
   }
   .roadhead {
     gap: 15px;

@@ -5,12 +5,14 @@ export type DashboardFilters = {
   difficulty: string;
   platform: string;
   status: string;
+  dueIds?: readonly number[];
 };
 
 export type DashboardSearchState = {
   query: string;
   filters: string[];
   sort: PatternSort;
+  dueOnly: boolean;
 };
 
 export type PatternSort = "course" | "alphabetical" | "progress";
@@ -41,6 +43,7 @@ export function parseDashboardSearch(search: string): DashboardSearchState {
       sort === "alphabetical" || sort === "progress"
         ? sort
         : "course",
+    dueOnly: params.get("due") === "1",
   };
 }
 
@@ -48,6 +51,7 @@ export function formatDashboardSearch(
   query: string,
   filters: readonly string[],
   sort: PatternSort = "course",
+  dueOnly = false,
 ): string {
   const params = new URLSearchParams();
   if (query.trim()) params.set("q", query.trim());
@@ -55,6 +59,7 @@ export function formatDashboardSearch(
     if (filters[index]) params.set(key, filters[index]);
   });
   if (sort !== "course") params.set("sort", sort);
+  if (dueOnly) params.set("due", "1");
   const search = params.toString();
   return search ? `?${search}` : "";
 }
@@ -92,7 +97,8 @@ export function filterPatterns(
               (!filters.difficulty ||
                 problem.difficulty === filters.difficulty) &&
               (!filters.platform || problem.platform === filters.platform) &&
-              (!filters.status || status === filters.status)
+              (!filters.status || status === filters.status) &&
+              (!filters.dueIds || filters.dueIds.includes(problem.id))
             );
           }),
         }))

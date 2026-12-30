@@ -106,6 +106,19 @@ test("applies pattern, difficulty, platform, and normalized status together", ()
   assert.deepEqual(result[0].variations[0].problems.map((p) => p.id), [2]);
 });
 
+test("restricts roadmap results to selected due-review problem ids", () => {
+  const result = filterPatterns(patterns, "", {
+    pattern: "",
+    difficulty: "",
+    platform: "",
+    status: "",
+    dueIds: [2],
+  });
+  assert.deepEqual(result[0].variations[0].problems.map((problem) => problem.id), [
+    2,
+  ]);
+});
+
 test("drops variations and patterns that have no matching problems", () => {
   assert.deepEqual(filterPatterns(patterns, "does not exist"), []);
   const result = filterPatterns(patterns, "", { ...emptyFilters, status: "mastered" });
@@ -144,10 +157,15 @@ test("returns no next problem for an empty roadmap", () => {
   assert.equal(getNextProblem({ patterns: [], last: null }), undefined);
 });
 
-test("serializes active search and filters into shareable parameters", () => {
+test("serializes active search, filters, sorting, and due-only state", () => {
   assert.equal(
-    formatDashboardSearch("  tree & graph ", ["DFS", "Easy", "", ""], "progress"),
-    "?q=tree+%26+graph&pattern=DFS&difficulty=Easy&sort=progress",
+    formatDashboardSearch(
+      "  tree & graph ",
+      ["DFS", "Easy", "", ""],
+      "progress",
+      true,
+    ),
+    "?q=tree+%26+graph&pattern=DFS&difficulty=Easy&sort=progress&due=1",
   );
 });
 
@@ -164,6 +182,7 @@ test("restores dashboard search and filter parameters", () => {
       query: "tree & graph",
       filters: ["DFS", "", "", "needs review"],
       sort: "alphabetical",
+      dueOnly: false,
     },
   );
 });
@@ -173,11 +192,17 @@ test("returns empty values for missing dashboard search parameters", () => {
     query: "",
     filters: ["", "", "", ""],
     sort: "course",
+    dueOnly: false,
   });
 });
 
 test("ignores unsupported sort parameters and uses course order", () => {
   assert.equal(parseDashboardSearch("?sort=unexpected").sort, "course");
+});
+
+test("restores due-only roadmap searches from the URL", () => {
+  assert.equal(parseDashboardSearch("?due=1").dueOnly, true);
+  assert.equal(parseDashboardSearch("?due=true").dueOnly, false);
 });
 
 test("sorts patterns alphabetically without mutating the source array", () => {
