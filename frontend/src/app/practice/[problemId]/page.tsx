@@ -44,16 +44,44 @@ export default function Page({
 }) {
   const { problemId } = use(params);
   const [d, data] = useState<Detail>(),
-    [err, error] = useState("");
+    [err, error] = useState(""),
+    [retry, attempt] = useState(0);
   const preview = useNav((s) => s.preview);
   useEffect(() => {
+    let current = true;
+    data(undefined);
+    error("");
     api<Detail>("problems/" + problemId)
-      .then(data)
-      .catch((e) => error(e.message));
-  }, [problemId]);
+      .then((detail) => {
+        if (current) data(detail);
+      })
+      .catch((e) => {
+        if (current) error(e.message);
+      });
+    return () => {
+      current = false;
+    };
+  }, [problemId, retry]);
   if (!d)
     return (
-      <div className="centered">{err || <RefreshCw className="spin" />}</div>
+      <main className="centered" aria-live="polite">
+        {err ? (
+          <>
+            <p role="alert">{err}</p>
+            <button className="primary" onClick={() => attempt((n) => n + 1)}>
+              Retry
+            </button>
+            <Link href="/" className="outline">
+              Back to dashboard
+            </Link>
+          </>
+        ) : (
+          <>
+            <RefreshCw className="spin" aria-hidden="true" />
+            <span>Loading problem…</span>
+          </>
+        )}
+      </main>
     );
   if (!preview && d.status === "LOCKED")
     return (
