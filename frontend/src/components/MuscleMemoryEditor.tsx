@@ -16,6 +16,7 @@ type Props = {
   readOnly: boolean;
   jump: { line: number };
   initial: number;
+  fontSize: number;
 };
 export default function MemoryEditor(p: Props) {
   const ref = useRef<editor.IStandaloneCodeEditor | null>(null),
@@ -141,7 +142,7 @@ export default function MemoryEditor(p: Props) {
         readOnly: p.readOnly,
         fontFamily: "JetBrains Mono, monospace",
         fontLigatures: false,
-        fontSize: 14,
+        fontSize: p.fontSize,
         lineHeight: 25,
         tabSize: 4,
         autoIndent: "full",

@@ -12,6 +12,23 @@ type ShortcutModifiers = {
   shiftKey: boolean;
 };
 
+export const DEFAULT_EDITOR_FONT_SIZE = 14;
+export const MIN_EDITOR_FONT_SIZE = 12;
+export const MAX_EDITOR_FONT_SIZE = 20;
+
+export function normalizeEditorFontSize(size: number): number {
+  if (!Number.isFinite(size)) return DEFAULT_EDITOR_FONT_SIZE;
+  return Math.min(
+    MAX_EDITOR_FONT_SIZE,
+    Math.max(MIN_EDITOR_FONT_SIZE, Math.round(size)),
+  );
+}
+
+export function parseEditorFontSize(value: string | null): number {
+  if (value === null || value.trim() === "") return DEFAULT_EDITOR_FONT_SIZE;
+  return normalizeEditorFontSize(Number(value));
+}
+
 export function getPracticeShortcut(
   key: string,
   modifiers: ShortcutModifiers,

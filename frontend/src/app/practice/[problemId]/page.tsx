@@ -31,8 +31,13 @@ import {
 } from "@/lib/api";
 import { analyze, type Issue } from "@/lib/syntaxRulesEngine";
 import {
+  DEFAULT_EDITOR_FONT_SIZE,
+  MAX_EDITOR_FONT_SIZE,
+  MIN_EDITOR_FONT_SIZE,
   getAdjacentCaseIndex,
   getPracticeShortcut,
+  normalizeEditorFontSize,
+  parseEditorFontSize,
   summarizeTestResults,
 } from "@/lib/practiceModel";
 import {
@@ -138,7 +143,8 @@ function Workspace({ data: d }: { data: Detail }) {
     [mobile, tab] = useState(0),
     [confirming, confirm] = useState<null | (() => void)>(null),
     [tested, tests] = useState(false),
-    [draftRestored, setDraftRestored] = useState(false);
+    [draftRestored, setDraftRestored] = useState(false),
+    [fontSize, setFontSize] = useState(DEFAULT_EDITOR_FONT_SIZE);
   const seen = useRef(new Set<string>()),
     testRef = useRef<HTMLDivElement>(null),
     caseRefs = useRef<Array<HTMLButtonElement | null>>([]),
@@ -153,7 +159,6 @@ function Workspace({ data: d }: { data: Detail }) {
           ? loadPracticeDraft(sessionStorage, key)
           : { code: null, error: clearPracticeDraft(sessionStorage, key) };
       setDraftRestored(saved.code !== null);
-      error(saved.error);
       reset(level, l);
       edit(saved.code ?? p[`starter_code_${l}`]);
       move(l === "py" ? 3 : 4);
@@ -165,6 +170,7 @@ function Workspace({ data: d }: { data: Detail }) {
       judge(undefined);
       error("");
       tests(false);
+      error(saved.error);
       seen.current.clear();
       to({ line: 0 });
       tab(1);
@@ -181,6 +187,11 @@ function Workspace({ data: d }: { data: Detail }) {
   useEffect(() => {
     if (confirming) cancelConfirmRef.current?.focus();
   }, [confirming]);
+  useEffect(() => {
+    setFontSize(
+      parseEditorFontSize(localStorage.getItem("treelock:editor-font-size")),
+    );
+  }, []);
   useEffect(() => {
     if (!active) return;
     const t = setInterval(
@@ -476,6 +487,31 @@ function Workspace({ data: d }: { data: Detail }) {
               <option value="cpp">C++</option>
               <option value="py">Python</option>
             </select>
+            <button
+              aria-label="Decrease editor text size"
+              title="Decrease editor text size"
+              disabled={fontSize <= MIN_EDITOR_FONT_SIZE}
+              onClick={() => {
+                const next = normalizeEditorFontSize(fontSize - 1);
+                setFontSize(next);
+                localStorage.setItem("treelock:editor-font-size", String(next));
+              }}
+            >
+              A−
+            </button>
+            <span aria-live="polite">{fontSize}px</span>
+            <button
+              aria-label="Increase editor text size"
+              title="Increase editor text size"
+              disabled={fontSize >= MAX_EDITOR_FONT_SIZE}
+              onClick={() => {
+                const next = normalizeEditorFontSize(fontSize + 1);
+                setFontSize(next);
+                localStorage.setItem("treelock:editor-font-size", String(next));
+              }}
+            >
+              A+
+            </button>
             <span className="spacer" />
             <span className="row">
               <Timer size={15} />
@@ -505,6 +541,7 @@ function Workspace({ data: d }: { data: Detail }) {
               value={code}
               stage={verdict ? 2 : stage}
               initial={lang === "cpp" ? 4 : 3}
+              fontSize={fontSize}
               readOnly={busy || !!verdict}
               jump={jump}
               ghost={p[`ghost_template_${lang}`]}

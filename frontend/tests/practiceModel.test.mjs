@@ -5,7 +5,12 @@ import { strict as assert } from "node:assert";
 const require = createRequire(import.meta.url);
 const {
   getAdjacentCaseIndex,
+  DEFAULT_EDITOR_FONT_SIZE,
+  MAX_EDITOR_FONT_SIZE,
+  MIN_EDITOR_FONT_SIZE,
   getPracticeShortcut,
+  normalizeEditorFontSize,
+  parseEditorFontSize,
   summarizeTestResults,
 } = require("../.cache/ui/practiceModel.js");
 
@@ -124,4 +129,31 @@ test("summarizes an empty result set without inventing passes", () => {
     passed: 0,
     failed: 0,
   });
+});
+
+test("clamps editor text size to accessible minimum and maximum values", () => {
+  assert.equal(
+    normalizeEditorFontSize(MIN_EDITOR_FONT_SIZE - 1),
+    MIN_EDITOR_FONT_SIZE,
+  );
+  assert.equal(
+    normalizeEditorFontSize(MAX_EDITOR_FONT_SIZE + 1),
+    MAX_EDITOR_FONT_SIZE,
+  );
+});
+
+test("rounds editor text size to whole pixels", () => {
+  assert.equal(normalizeEditorFontSize(15.6), 16);
+  assert.equal(normalizeEditorFontSize(15.4), 15);
+});
+
+test("uses a default editor text size for missing or invalid preferences", () => {
+  assert.equal(parseEditorFontSize(null), DEFAULT_EDITOR_FONT_SIZE);
+  assert.equal(parseEditorFontSize(""), DEFAULT_EDITOR_FONT_SIZE);
+  assert.equal(parseEditorFontSize("large"), DEFAULT_EDITOR_FONT_SIZE);
+});
+
+test("restores and clamps a stored editor text size", () => {
+  assert.equal(parseEditorFontSize("18"), 18);
+  assert.equal(parseEditorFontSize("100"), MAX_EDITOR_FONT_SIZE);
 });
