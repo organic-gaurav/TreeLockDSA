@@ -134,8 +134,8 @@ test("returns no next problem for an empty roadmap", () => {
 
 test("serializes active search and filters into shareable parameters", () => {
   assert.equal(
-    formatDashboardSearch("  tree & graph ", ["DFS", "Easy", "", ""]),
-    "?q=tree+%26+graph&pattern=DFS&difficulty=Easy",
+    formatDashboardSearch("  tree & graph ", ["DFS", "Easy", "", ""], "progress"),
+    "?q=tree+%26+graph&pattern=DFS&difficulty=Easy&sort=progress",
   );
 });
 
@@ -145,10 +145,13 @@ test("omits empty dashboard search parameters", () => {
 
 test("restores dashboard search and filter parameters", () => {
   assert.deepEqual(
-    parseDashboardSearch("?q=tree+%26+graph&pattern=DFS&status=needs+review"),
+    parseDashboardSearch(
+      "?q=tree+%26+graph&pattern=DFS&status=needs+review&sort=alphabetical",
+    ),
     {
       query: "tree & graph",
       filters: ["DFS", "", "", "needs review"],
+      sort: "alphabetical",
     },
   );
 });
@@ -157,7 +160,12 @@ test("returns empty values for missing dashboard search parameters", () => {
   assert.deepEqual(parseDashboardSearch(""), {
     query: "",
     filters: ["", "", "", ""],
+    sort: "course",
   });
+});
+
+test("ignores unsupported sort parameters and uses course order", () => {
+  assert.equal(parseDashboardSearch("?sort=unexpected").sort, "course");
 });
 
 test("sorts patterns alphabetically without mutating the source array", () => {

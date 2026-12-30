@@ -10,6 +10,7 @@ export type DashboardFilters = {
 export type DashboardSearchState = {
   query: string;
   filters: string[];
+  sort: PatternSort;
 };
 
 export type PatternSort = "course" | "alphabetical" | "progress";
@@ -24,22 +25,29 @@ const noFilters: DashboardFilters = {
 };
 
 export function parseDashboardSearch(search: string): DashboardSearchState {
-  const params = new URLSearchParams(search);
+  const params = new URLSearchParams(search),
+    sort = params.get("sort");
   return {
     query: params.get("q") || "",
     filters: filterKeys.map((key) => params.get(key) || ""),
+    sort:
+      sort === "alphabetical" || sort === "progress"
+        ? sort
+        : "course",
   };
 }
 
 export function formatDashboardSearch(
   query: string,
   filters: readonly string[],
+  sort: PatternSort = "course",
 ): string {
   const params = new URLSearchParams();
   if (query.trim()) params.set("q", query.trim());
   filterKeys.forEach((key, index) => {
     if (filters[index]) params.set(key, filters[index]);
   });
+  if (sort !== "course") params.set("sort", sort);
   const search = params.toString();
   return search ? `?${search}` : "";
 }

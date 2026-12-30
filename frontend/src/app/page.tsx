@@ -79,17 +79,18 @@ export default function Dashboard() {
     const state = parseDashboardSearch(window.location.search);
     query(state.query);
     filter(state.filters);
+    setSort(state.sort);
     setUrlReady(true);
   }, []);
   useEffect(() => {
     if (!urlReady) return;
-    const search = formatDashboardSearch(q, f);
+    const search = formatDashboardSearch(q, f, sort);
     window.history.replaceState(
       null,
       "",
       `${window.location.pathname}${search}${window.location.hash}`,
     );
-  }, [f, q, urlReady]);
+  }, [f, q, sort, urlReady]);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
       const target = e.target;
