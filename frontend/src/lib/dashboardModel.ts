@@ -7,6 +7,7 @@ export type DashboardFilters = {
   status: string;
   dueIds?: readonly number[];
   hideMastered?: boolean;
+  hideLocked?: boolean;
 };
 
 export type DashboardSearchState = {
@@ -15,6 +16,7 @@ export type DashboardSearchState = {
   sort: PatternSort;
   dueOnly: boolean;
   hideMastered: boolean;
+  hideLocked: boolean;
 };
 
 export type PatternSort = "course" | "alphabetical" | "progress";
@@ -47,6 +49,7 @@ export function parseDashboardSearch(search: string): DashboardSearchState {
         : "course",
     dueOnly: params.get("due") === "1",
     hideMastered: params.get("hideMastered") === "1",
+    hideLocked: params.get("hideLocked") === "1",
   };
 }
 
@@ -56,6 +59,7 @@ export function formatDashboardSearch(
   sort: PatternSort = "course",
   dueOnly = false,
   hideMastered = false,
+  hideLocked = false,
 ): string {
   const params = new URLSearchParams();
   if (query.trim()) params.set("q", query.trim());
@@ -65,6 +69,7 @@ export function formatDashboardSearch(
   if (sort !== "course") params.set("sort", sort);
   if (dueOnly) params.set("due", "1");
   if (hideMastered) params.set("hideMastered", "1");
+  if (hideLocked) params.set("hideLocked", "1");
   const search = params.toString();
   return search ? `?${search}` : "";
 }
@@ -104,7 +109,8 @@ export function filterPatterns(
               (!filters.platform || problem.platform === filters.platform) &&
               (!filters.status || status === filters.status) &&
               (!filters.dueIds || filters.dueIds.includes(problem.id)) &&
-              (!filters.hideMastered || problem.status !== "MASTERED")
+              (!filters.hideMastered || problem.status !== "MASTERED") &&
+              (!filters.hideLocked || problem.status !== "LOCKED")
             );
           }),
         }))

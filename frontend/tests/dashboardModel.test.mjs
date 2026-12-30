@@ -137,6 +137,25 @@ test("can hide mastered problems without removing other roadmap states", () => {
   );
 });
 
+test("can hide locked problems without removing available roadmap states", () => {
+  const result = filterPatterns(
+    [
+      ...patterns,
+      patternWith({ ...problems[0], id: 4, status: "LOCKED" }),
+    ],
+    "",
+    { ...emptyFilters, hideLocked: true },
+  );
+  assert.deepEqual(
+    result.flatMap((pattern) =>
+      pattern.variations.flatMap((variation) =>
+        variation.problems.map((problem) => problem.id),
+      ),
+    ),
+    [1, 2, 3],
+  );
+});
+
 test("drops variations and patterns that have no matching problems", () => {
   assert.deepEqual(filterPatterns(patterns, "does not exist"), []);
   const result = filterPatterns(patterns, "", { ...emptyFilters, status: "mastered" });
@@ -183,8 +202,9 @@ test("serializes active search, filters, sorting, and roadmap toggles", () => {
       "progress",
       true,
       true,
+      true,
     ),
-    "?q=tree+%26+graph&pattern=DFS&difficulty=Easy&sort=progress&due=1&hideMastered=1",
+    "?q=tree+%26+graph&pattern=DFS&difficulty=Easy&sort=progress&due=1&hideMastered=1&hideLocked=1",
   );
 });
 
@@ -203,6 +223,7 @@ test("restores dashboard search and filter parameters", () => {
       sort: "alphabetical",
       dueOnly: false,
       hideMastered: false,
+      hideLocked: false,
     },
   );
 });
@@ -214,6 +235,7 @@ test("returns empty values for missing dashboard search parameters", () => {
     sort: "course",
     dueOnly: false,
     hideMastered: false,
+    hideLocked: false,
   });
 });
 
@@ -229,6 +251,11 @@ test("restores due-only roadmap searches from the URL", () => {
 test("restores hide-mastered roadmap searches from the URL", () => {
   assert.equal(parseDashboardSearch("?hideMastered=1").hideMastered, true);
   assert.equal(parseDashboardSearch("?hideMastered=true").hideMastered, false);
+});
+
+test("restores hide-locked roadmap searches from the URL", () => {
+  assert.equal(parseDashboardSearch("?hideLocked=1").hideLocked, true);
+  assert.equal(parseDashboardSearch("?hideLocked=true").hideLocked, false);
 });
 
 test("sorts patterns alphabetically without mutating the source array", () => {

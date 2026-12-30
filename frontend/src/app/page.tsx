@@ -75,6 +75,7 @@ export default function Dashboard() {
     [sort, setSort] = useState<PatternSort>("course"),
     [dueOnly, setDueOnly] = useState(false),
     [hideMastered, setHideMastered] = useState(false),
+    [hideLocked, setHideLocked] = useState(false),
     [opened, toggle] = useState<number[]>([]),
     searchRef = useRef<HTMLInputElement>(null),
     [urlReady, setUrlReady] = useState(false);
@@ -85,17 +86,25 @@ export default function Dashboard() {
     setSort(state.sort);
     setDueOnly(state.dueOnly);
     setHideMastered(state.hideMastered);
+    setHideLocked(state.hideLocked);
     setUrlReady(true);
   }, []);
   useEffect(() => {
     if (!urlReady) return;
-    const search = formatDashboardSearch(q, f, sort, dueOnly, hideMastered);
+    const search = formatDashboardSearch(
+      q,
+      f,
+      sort,
+      dueOnly,
+      hideMastered,
+      hideLocked,
+    );
     window.history.replaceState(
       null,
       "",
       `${window.location.pathname}${search}${window.location.hash}`,
     );
-  }, [dueOnly, f, hideMastered, q, sort, urlReady]);
+  }, [dueOnly, f, hideLocked, hideMastered, q, sort, urlReady]);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
       const target = e.target;
@@ -136,7 +145,7 @@ export default function Dashboard() {
     due = s.reviews.filter((r) => r.due),
     insights = getDashboardInsights(s);
   const count = f.filter(Boolean).length;
-  const active = !!q.trim() || !!count || dueOnly || hideMastered;
+  const active = !!q.trim() || !!count || dueOnly || hideMastered || hideLocked;
   const groups = sortPatterns(
     filterPatterns(s.patterns, q, {
       pattern: f[0],
@@ -145,6 +154,7 @@ export default function Dashboard() {
       status: f[3],
       dueIds: dueOnly ? due.map((review) => review.id) : undefined,
       hideMastered,
+      hideLocked,
     } satisfies DashboardFilters),
     sort,
   );
@@ -159,6 +169,7 @@ export default function Dashboard() {
     filter(["", "", "", ""]);
     setDueOnly(false);
     setHideMastered(false);
+    setHideLocked(false);
     toggle([]);
   }
   function toggleAll() {
@@ -249,6 +260,13 @@ export default function Dashboard() {
                   onClick={() => setHideMastered((value) => !value)}
                 >
                   Hide mastered
+                </button>
+                <button
+                  className={"outline " + (hideLocked ? "tinted" : "")}
+                  aria-pressed={hideLocked}
+                  onClick={() => setHideLocked((value) => !value)}
+                >
+                  Hide locked
                 </button>
                 <select
                   aria-label="Sort patterns"
