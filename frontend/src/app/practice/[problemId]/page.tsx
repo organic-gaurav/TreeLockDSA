@@ -295,6 +295,7 @@ function Workspace({ data: d }: { data: Detail }) {
             <button
               key={name}
               disabled={busy}
+              aria-current={stage === i + 1 ? "step" : undefined}
               onClick={() => stage !== i + 1 && change(i + 1, lang)}
               className={stage === i + 1 ? "chosen" : ""}
             >
@@ -308,6 +309,7 @@ function Workspace({ data: d }: { data: Detail }) {
         {["Problem", "Code", "Logic log"].map((x, i) => (
           <button
             key={x}
+            aria-pressed={mobile === i}
             onClick={() => {
               expand(true);
               tab(i);
@@ -484,9 +486,13 @@ function Workspace({ data: d }: { data: Detail }) {
               onLine={move}
             />
           </div>
-          {err && <div className="notice danger">{err}</div>}
+          {err && (
+            <div className="notice danger" role="alert">
+              {err}
+            </div>
+          )}
           {tested && result && (
-            <div className="notice">
+            <div className="notice" role="status" aria-live="polite">
               <span className={result.passed ? "green" : "danger"}>
                 {result.results.filter((r) => r.passed).length}/
                 {result.results.length} tests passed
