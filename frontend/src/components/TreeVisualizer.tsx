@@ -76,6 +76,7 @@ export default function TreeVisualizer({ tree }: { tree: (number | null)[] }) {
                     event.key === "ArrowLeft" ||
                     event.key === "ArrowRight" ||
                     event.key === "ArrowUp" ||
+                    event.key === "End" ||
                     event.key === "Home"
                   ) {
                     event.preventDefault();

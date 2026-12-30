@@ -11,6 +11,7 @@ export type TreeNavigationKey =
   | "ArrowLeft"
   | "ArrowRight"
   | "ArrowUp"
+  | "End"
   | "Home";
 
 export function getTreeNodeForKey(
@@ -21,6 +22,7 @@ export function getTreeNodeForKey(
   const current = nodes[currentId];
   if (!current) return nodes[0]?.id ?? -1;
   if (key === "Home") return nodes[0]?.id ?? -1;
+  if (key === "End") return nodes[nodes.length - 1]?.id ?? -1;
   if (key === "ArrowUp") {
     return current.parent >= 0 ? current.parent : current.id;
   }

@@ -9,6 +9,7 @@ test("tree keyboard navigation moves among parent, children, and root", () => {
   assert.equal(getTreeNodeForKey(nodes, 0, "ArrowRight"), 2);
   assert.equal(getTreeNodeForKey(nodes, 1, "ArrowUp"), 0);
   assert.equal(getTreeNodeForKey(nodes, 6, "Home"), 0);
+  assert.equal(getTreeNodeForKey(nodes, 0, "End"), 6);
 });
 
 test("tree keyboard navigation stays put when a branch is missing", () => {
