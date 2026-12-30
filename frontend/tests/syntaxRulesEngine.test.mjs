@@ -113,3 +113,38 @@ test("ignores syntax-like text inside strings and comments", () => {
     [],
   );
 });
+
+test("waits for complete validation before reporting an unfinished Python return", () => {
+  const code = "def solve(self):\n    value = 1";
+  assert.equal(
+    analyze(code, "py").some((issue) => issue.category === "Python return"),
+    false,
+  );
+  assertCategory(code, "py", "Python return", true);
+});
+
+test("does not report missing returns when Python already returns a value", () => {
+  const issues = analyze("def solve(self):\n    return 1", "py", true);
+  assert.equal(
+    issues.some((issue) => issue.category === "Python return"),
+    false,
+  );
+});
+
+test("does not report missing returns when a C++ function returns a value", () => {
+  const issues = analyze(
+    "int solve(TreeNode* root) { return 1; }",
+    "cpp",
+    true,
+  );
+  assert.equal(issues.some((issue) => issue.category === "Return"), false);
+});
+
+test("orders reported syntax issues by source line", () => {
+  const issues = analyze("return root->val\nreturn 1", "cpp");
+  assert(issues.length >= 2);
+  assert.deepEqual(
+    issues.map((issue) => issue.line),
+    [...issues.map((issue) => issue.line)].sort((a, b) => a - b),
+  );
+});
