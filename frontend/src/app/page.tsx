@@ -74,6 +74,7 @@ export default function Dashboard() {
     [f, filter] = useState(["", "", "", ""]),
     [sort, setSort] = useState<PatternSort>("course"),
     [dueOnly, setDueOnly] = useState(false),
+    [hideMastered, setHideMastered] = useState(false),
     [opened, toggle] = useState<number[]>([]),
     searchRef = useRef<HTMLInputElement>(null),
     [urlReady, setUrlReady] = useState(false);
@@ -83,17 +84,18 @@ export default function Dashboard() {
     filter(state.filters);
     setSort(state.sort);
     setDueOnly(state.dueOnly);
+    setHideMastered(state.hideMastered);
     setUrlReady(true);
   }, []);
   useEffect(() => {
     if (!urlReady) return;
-    const search = formatDashboardSearch(q, f, sort, dueOnly);
+    const search = formatDashboardSearch(q, f, sort, dueOnly, hideMastered);
     window.history.replaceState(
       null,
       "",
       `${window.location.pathname}${search}${window.location.hash}`,
     );
-  }, [dueOnly, f, q, sort, urlReady]);
+  }, [dueOnly, f, hideMastered, q, sort, urlReady]);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
       const target = e.target;
@@ -134,7 +136,7 @@ export default function Dashboard() {
     due = s.reviews.filter((r) => r.due),
     insights = getDashboardInsights(s);
   const count = f.filter(Boolean).length;
-  const active = !!q.trim() || !!count || dueOnly;
+  const active = !!q.trim() || !!count || dueOnly || hideMastered;
   const groups = sortPatterns(
     filterPatterns(s.patterns, q, {
       pattern: f[0],
@@ -142,6 +144,7 @@ export default function Dashboard() {
       platform: f[2],
       status: f[3],
       dueIds: dueOnly ? due.map((review) => review.id) : undefined,
+      hideMastered,
     } satisfies DashboardFilters),
     sort,
   );
@@ -155,6 +158,7 @@ export default function Dashboard() {
     query("");
     filter(["", "", "", ""]);
     setDueOnly(false);
+    setHideMastered(false);
     toggle([]);
   }
   function toggleAll() {
@@ -238,6 +242,13 @@ export default function Dashboard() {
                   onClick={() => setDueOnly((value) => !value)}
                 >
                   Due reviews
+                </button>
+                <button
+                  className={"outline " + (hideMastered ? "tinted" : "")}
+                  aria-pressed={hideMastered}
+                  onClick={() => setHideMastered((value) => !value)}
+                >
+                  Hide mastered
                 </button>
                 <select
                   aria-label="Sort patterns"

@@ -119,6 +119,24 @@ test("restricts roadmap results to selected due-review problem ids", () => {
   ]);
 });
 
+test("can hide mastered problems without removing other roadmap states", () => {
+  const result = filterPatterns(patterns, "", {
+    pattern: "",
+    difficulty: "",
+    platform: "",
+    status: "",
+    hideMastered: true,
+  });
+  assert.deepEqual(
+    result.flatMap((pattern) =>
+      pattern.variations.flatMap((variation) =>
+        variation.problems.map((problem) => problem.id),
+      ),
+    ),
+    [1, 2],
+  );
+});
+
 test("drops variations and patterns that have no matching problems", () => {
   assert.deepEqual(filterPatterns(patterns, "does not exist"), []);
   const result = filterPatterns(patterns, "", { ...emptyFilters, status: "mastered" });
@@ -157,15 +175,16 @@ test("returns no next problem for an empty roadmap", () => {
   assert.equal(getNextProblem({ patterns: [], last: null }), undefined);
 });
 
-test("serializes active search, filters, sorting, and due-only state", () => {
+test("serializes active search, filters, sorting, and roadmap toggles", () => {
   assert.equal(
     formatDashboardSearch(
       "  tree & graph ",
       ["DFS", "Easy", "", ""],
       "progress",
       true,
+      true,
     ),
-    "?q=tree+%26+graph&pattern=DFS&difficulty=Easy&sort=progress&due=1",
+    "?q=tree+%26+graph&pattern=DFS&difficulty=Easy&sort=progress&due=1&hideMastered=1",
   );
 });
 
@@ -183,6 +202,7 @@ test("restores dashboard search and filter parameters", () => {
       filters: ["DFS", "", "", "needs review"],
       sort: "alphabetical",
       dueOnly: false,
+      hideMastered: false,
     },
   );
 });
@@ -193,6 +213,7 @@ test("returns empty values for missing dashboard search parameters", () => {
     filters: ["", "", "", ""],
     sort: "course",
     dueOnly: false,
+    hideMastered: false,
   });
 });
 
@@ -203,6 +224,11 @@ test("ignores unsupported sort parameters and uses course order", () => {
 test("restores due-only roadmap searches from the URL", () => {
   assert.equal(parseDashboardSearch("?due=1").dueOnly, true);
   assert.equal(parseDashboardSearch("?due=true").dueOnly, false);
+});
+
+test("restores hide-mastered roadmap searches from the URL", () => {
+  assert.equal(parseDashboardSearch("?hideMastered=1").hideMastered, true);
+  assert.equal(parseDashboardSearch("?hideMastered=true").hideMastered, false);
 });
 
 test("sorts patterns alphabetically without mutating the source array", () => {
