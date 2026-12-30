@@ -9,6 +9,7 @@ const {
   formatDashboardSearch,
   getNextProblem,
   parseDashboardSearch,
+  sortPatterns,
 } = require("../.cache/ui/dashboardModel.js");
 
 const problems = [
@@ -157,6 +158,41 @@ test("returns empty values for missing dashboard search parameters", () => {
     query: "",
     filters: ["", "", "", ""],
   });
+});
+
+test("sorts patterns alphabetically without mutating the source array", () => {
+  const input = [
+    { ...patterns[0], id: 2, name: "Zigzag" },
+    { ...patterns[0], id: 1, name: "Balanced" },
+  ];
+  assert.deepEqual(
+    sortPatterns(input, "alphabetical").map((pattern) => pattern.name),
+    ["Balanced", "Zigzag"],
+  );
+  assert.equal(input[0].name, "Zigzag");
+});
+
+test("sorts patterns by mastery, using course order as a stable tie breaker", () => {
+  const input = [
+    { ...patterns[0], id: 3, percent: 40 },
+    { ...patterns[0], id: 2, percent: 0 },
+    { ...patterns[0], id: 1, percent: 0 },
+  ];
+  assert.deepEqual(
+    sortPatterns(input, "progress").map((pattern) => pattern.id),
+    [1, 2, 3],
+  );
+});
+
+test("keeps course order as the default roadmap sort", () => {
+  const input = [
+    { ...patterns[0], id: 3 },
+    { ...patterns[0], id: 1 },
+  ];
+  assert.deepEqual(
+    sortPatterns(input, "course").map((pattern) => pattern.id),
+    [1, 3],
+  );
 });
 
 const emptyFilters = {

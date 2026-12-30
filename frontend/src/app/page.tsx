@@ -38,7 +38,9 @@ import {
   filterPatterns,
   getNextProblem,
   parseDashboardSearch,
+  sortPatterns,
   type DashboardFilters,
+  type PatternSort,
 } from "@/lib/dashboardModel";
 const icons = [
   GitFork,
@@ -69,6 +71,7 @@ export default function Dashboard() {
   const [q, query] = useState(""),
     [filters, show] = useState(false),
     [f, filter] = useState(["", "", "", ""]),
+    [sort, setSort] = useState<PatternSort>("course"),
     [opened, toggle] = useState<number[]>([]),
     searchRef = useRef<HTMLInputElement>(null),
     [urlReady, setUrlReady] = useState(false);
@@ -127,12 +130,15 @@ export default function Dashboard() {
     due = s.reviews.filter((r) => r.due);
   const count = f.filter(Boolean).length;
   const active = !!q.trim() || !!count;
-  const groups = filterPatterns(s.patterns, q, {
-    pattern: f[0],
-    difficulty: f[1],
-    platform: f[2],
-    status: f[3],
-  } satisfies DashboardFilters);
+  const groups = sortPatterns(
+    filterPatterns(s.patterns, q, {
+      pattern: f[0],
+      difficulty: f[1],
+      platform: f[2],
+      status: f[3],
+    } satisfies DashboardFilters),
+    sort,
+  );
   const matchingProblems = countVisibleProblems(groups);
   const allExpanded =
     groups.length > 0 &&
@@ -206,6 +212,15 @@ export default function Dashboard() {
                 {allExpanded ? "Collapse all" : "Expand all"}
               </button>
               <div className="tools">
+                <select
+                  aria-label="Sort patterns"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as PatternSort)}
+                >
+                  <option value="course">Course order</option>
+                  <option value="alphabetical">A–Z</option>
+                  <option value="progress">Least mastered</option>
+                </select>
                 <label className="search">
                   <Search size={17} />
                   <input

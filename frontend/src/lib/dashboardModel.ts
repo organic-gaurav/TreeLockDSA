@@ -12,6 +12,8 @@ export type DashboardSearchState = {
   filters: string[];
 };
 
+export type PatternSort = "course" | "alphabetical" | "progress";
+
 const filterKeys = ["pattern", "difficulty", "platform", "status"] as const;
 
 const noFilters: DashboardFilters = {
@@ -92,6 +94,17 @@ export function countVisibleProblems(patterns: Pattern[]): number {
       ),
     0,
   );
+}
+
+export function sortPatterns(
+  patterns: Pattern[],
+  order: PatternSort,
+): Pattern[] {
+  return [...patterns].sort((a, b) => {
+    if (order === "alphabetical") return a.name.localeCompare(b.name);
+    if (order === "progress") return a.percent - b.percent || a.id - b.id;
+    return a.id - b.id;
+  });
 }
 
 export function getNextProblem(
