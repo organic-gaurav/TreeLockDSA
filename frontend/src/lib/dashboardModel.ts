@@ -98,7 +98,9 @@ export function filterPatterns(
   query: string,
   filters: DashboardFilters = noFilters,
 ): Pattern[] {
-  const search = query.trim().toLowerCase();
+  const rawSearch = query.trim().toLowerCase();
+  const idSearch = rawSearch.match(/^#(\d+)$/)?.[1];
+  const search = idSearch ? "" : rawSearch;
   return patterns
     .map((pattern) => ({
       ...pattern,
@@ -122,6 +124,7 @@ export function filterPatterns(
             const status = problem.status.replace("_", " ").toLowerCase();
             return (
               searchable.includes(search) &&
+              (!idSearch || String(problem.id) === idSearch) &&
               (!filters.pattern || pattern.name === filters.pattern) &&
               (!filters.difficulty ||
                 problem.difficulty === filters.difficulty) &&

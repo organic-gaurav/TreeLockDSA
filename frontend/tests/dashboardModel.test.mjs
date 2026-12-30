@@ -79,6 +79,19 @@ test("search matches the pattern and variation names", () => {
   assert.equal(countVisibleProblems(filterPatterns(patterns, "tree height")), 2);
 });
 
+test("searches for an exact roadmap problem id with a hash prefix", () => {
+  const result = filterPatterns(patterns, "#2");
+  assert.deepEqual(
+    result.flatMap((pattern) =>
+      pattern.variations.flatMap((variation) =>
+        variation.problems.map((problem) => problem.id),
+      ),
+    ),
+    [2],
+  );
+  assert.deepEqual(filterPatterns(patterns, "#22"), []);
+});
+
 test("search matches difficulty and readable mastery status", () => {
   assert.equal(countVisibleProblems(filterPatterns(patterns, "easy")), 3);
   assert.deepEqual(
