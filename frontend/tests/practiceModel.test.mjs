@@ -3,7 +3,9 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 
 const require = createRequire(import.meta.url);
-const { getPracticeShortcut } = require("../.cache/ui/practiceModel.js");
+const { getAdjacentCaseIndex, getPracticeShortcut } = require(
+  "../.cache/ui/practiceModel.js",
+);
 
 test("Ctrl+Enter maps to running tests", () => {
   assert.equal(
@@ -80,4 +82,18 @@ test("ignores Shift+Enter without Ctrl or Cmd", () => {
     }),
     null,
   );
+});
+
+test("moves forward through test cases and wraps to the first", () => {
+  assert.equal(getAdjacentCaseIndex(0, 3, 1), 1);
+  assert.equal(getAdjacentCaseIndex(2, 3, 1), 0);
+});
+
+test("moves backward through test cases and wraps to the last", () => {
+  assert.equal(getAdjacentCaseIndex(2, 3, -1), 1);
+  assert.equal(getAdjacentCaseIndex(0, 3, -1), 2);
+});
+
+test("returns no selection when there are no test cases", () => {
+  assert.equal(getAdjacentCaseIndex(0, 0, 1), -1);
 });

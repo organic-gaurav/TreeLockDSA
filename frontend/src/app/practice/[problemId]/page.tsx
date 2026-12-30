@@ -30,7 +30,10 @@ import {
   type Verdict,
 } from "@/lib/api";
 import { analyze, type Issue } from "@/lib/syntaxRulesEngine";
-import { getPracticeShortcut } from "@/lib/practiceModel";
+import {
+  getAdjacentCaseIndex,
+  getPracticeShortcut,
+} from "@/lib/practiceModel";
 import { useWorkspaceStore as useSession } from "@/store/useWorkspaceStore";
 import { useNav } from "@/components/Navbar";
 import MemoryEditor from "@/components/MuscleMemoryEditor";
@@ -129,7 +132,8 @@ function Workspace({ data: d }: { data: Detail }) {
     [confirming, confirm] = useState<null | (() => void)>(null),
     [tested, tests] = useState(false);
   const seen = useRef(new Set<string>()),
-    testRef = useRef<HTMLDivElement>(null);
+    testRef = useRef<HTMLDivElement>(null),
+    caseRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const blind = stage === 3 && !verdict;
   const begin = useCallback(
     (level: number, l: Lang) => {
@@ -364,10 +368,21 @@ function Workspace({ data: d }: { data: Detail }) {
                 <ListChecks />
                 Test cases
               </h3>
-              <div className="casebtns">
+              <div className="casebtns" role="group" aria-label="Test cases">
                 {p.test_cases_json.map((_, i) => (
                   <button
                     key={i}
+                    ref={(element) => {
+                      caseRefs.current[i] = element;
+                    }}
+                    aria-pressed={idx === i}
+                    aria-label={`Case ${i + 1}${
+                      result
+                        ? result.results[i].passed
+                          ? ", passed"
+                          : ", failed"
+                        : ""
+                    }`}
                     className={
                       (idx === i ? "chosen " : "") +
                       (result
@@ -377,6 +392,19 @@ function Workspace({ data: d }: { data: Detail }) {
                         : "")
                     }
                     onClick={() => pick(i)}
+                    onKeyDown={(e) => {
+                      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") {
+                        return;
+                      }
+                      e.preventDefault();
+                      const next = getAdjacentCaseIndex(
+                        i,
+                        p.test_cases_json.length,
+                        e.key === "ArrowRight" ? 1 : -1,
+                      );
+                      pick(next);
+                      caseRefs.current[next]?.focus();
+                    }}
                   >
                     Case {i + 1}
                   </button>
