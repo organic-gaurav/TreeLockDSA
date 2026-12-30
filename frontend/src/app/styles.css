@@ -901,6 +901,10 @@ em {
   color: var(--muted);
   font: 13px var(--mono);
 }
+.treegrid g:focus circle {
+  stroke: #fff;
+  stroke-width: 3;
+}
 .plain,
 .panehead button {
   color: var(--muted);

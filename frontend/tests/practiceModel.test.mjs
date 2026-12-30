@@ -9,6 +9,7 @@ const {
   MAX_EDITOR_FONT_SIZE,
   MIN_EDITOR_FONT_SIZE,
   getElapsedSeconds,
+  getAdjustedZoom,
   getNextPracticeHref,
   getStartedAtForElapsed,
   getPracticeShortcut,
@@ -185,4 +186,16 @@ test("navigates to the next problem or back to the roadmap at the end", () => {
   assert.equal(getNextPracticeHref(4, 69), "/practice/5");
   assert.equal(getNextPracticeHref(69, 69), "/");
   assert.equal(getNextPracticeHref(4, 0), "/practice/5");
+});
+
+test("clamps tree visualization zoom and supports a reset", () => {
+  assert.equal(getAdjustedZoom(1, -1), 0.75);
+  assert.equal(getAdjustedZoom(1, 1), 1.25);
+  assert.equal(getAdjustedZoom(2.8, 1), 3);
+  assert.equal(getAdjustedZoom(0.7, -1), 0.6);
+  assert.equal(getAdjustedZoom(2, 0), 1);
+});
+
+test("recovers from invalid tree visualization zoom state", () => {
+  assert.equal(getAdjustedZoom(Number.NaN, 1), 1.25);
 });

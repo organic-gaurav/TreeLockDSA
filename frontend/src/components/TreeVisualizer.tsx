@@ -2,6 +2,12 @@
 import { useState } from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { layout } from "@/lib/treeParser";
+import { getAdjustedZoom } from "@/lib/practiceModel";
+const zoomControls = [
+  { Icon: Minus, label: "Zoom out", direction: -1 },
+  { Icon: RotateCcw, label: "Reset", direction: 0 },
+  { Icon: Plus, label: "Zoom in", direction: 1 },
+] as const;
 export default function TreeVisualizer({ tree }: { tree: (number | null)[] }) {
   const nodes = layout(tree),
     [sel, pick] = useState(0),
@@ -20,18 +26,18 @@ export default function TreeVisualizer({ tree }: { tree: (number | null)[] }) {
       <div className="between">
         <strong>Tree visualizer</strong>
         <div className="row">
-          {[Minus, RotateCcw, Plus].map((Icon, i) => (
+          {zoomControls.map(({ Icon, label, direction }) => (
             <button
               className="plain"
-              key={i}
-              aria-label={["Zoom out", "Reset", "Zoom in"][i]}
+              key={label}
+              aria-label={label}
+              disabled={
+                (direction === -1 && scale <= 0.6) ||
+                (direction === 1 && scale >= 3)
+              }
               onClick={() => {
-                zoom(
-                  i === 1
-                    ? 1
-                    : Math.max(0.6, Math.min(3, scale + (i - 1) * 0.25)),
-                );
-                if (i === 1) pick(0);
+                zoom(getAdjustedZoom(scale, direction));
+                if (direction === 0) pick(0);
               }}
             >
               <Icon size={15} />
@@ -42,6 +48,8 @@ export default function TreeVisualizer({ tree }: { tree: (number | null)[] }) {
       <div className="treegrid">
         {nodes.length ? (
           <svg
+            role="group"
+            aria-label="Interactive binary tree"
             style={{ width: 100 * scale + "%", height: 180 * scale }}
             viewBox={`0 0 ${x(nodes.length - 1) + 24} ${y(nodes.length - 1) + 24}`}
           >
@@ -60,6 +68,17 @@ export default function TreeVisualizer({ tree }: { tree: (number | null)[] }) {
               <g
                 key={n.id}
                 onClick={() => pick(n.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    pick(n.id);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-label={`Node ${n.val}, depth ${n.y}${
+                  n.parent >= 0 ? `, child of ${nodes[n.parent].val}` : ", root"
+                }`}
                 style={{ cursor: "pointer" }}
                 transform={`translate(${x(n.id)},${y(n.id)})`}
               >
@@ -80,7 +99,7 @@ export default function TreeVisualizer({ tree }: { tree: (number | null)[] }) {
         )}
       </div>
       {node && (
-        <small>
+        <small aria-live="polite">
           {node.side}{" "}
           {node.parent >= 0 ? `child of ${nodes[node.parent].val}` : ""} · Depth{" "}
           {node.y}

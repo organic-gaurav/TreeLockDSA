@@ -1,6 +1,7 @@
 export type PracticeShortcut = "run" | "submit";
 export type CaseDirection = -1 | 1;
 export type EditorWordWrap = "on" | "off";
+export type ZoomDirection = -1 | 0 | 1;
 export type TestResultSummary = {
   total: number;
   passed: number;
@@ -48,6 +49,12 @@ export function getNextPracticeHref(problemId: number, totalProblems: number): s
   return totalProblems > 0 && problemId >= totalProblems
     ? "/"
     : `/practice/${problemId + 1}`;
+}
+
+export function getAdjustedZoom(scale: number, direction: ZoomDirection): number {
+  if (direction === 0) return 1;
+  const current = Number.isFinite(scale) ? scale : 1;
+  return Math.max(0.6, Math.min(3, current + direction * 0.25));
 }
 
 export function getPracticeShortcut(
