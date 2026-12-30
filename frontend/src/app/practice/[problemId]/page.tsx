@@ -59,25 +59,29 @@ export default function Page({
   params: Promise<{ problemId: string }>;
 }) {
   const { problemId } = use(params);
-  const [d, data] = useState<Detail>(),
-    [err, error] = useState(""),
+  const [loaded, setLoaded] = useState<{
+      problemId: string;
+      detail: Detail;
+    }>(),
+    [failure, setFailure] = useState<{ problemId: string; message: string }>(),
     [retry, attempt] = useState(0);
   const preview = useNav((s) => s.preview);
   useEffect(() => {
     let current = true;
-    data(undefined);
-    error("");
+    setFailure(undefined);
     api<Detail>("problems/" + problemId)
       .then((detail) => {
-        if (current) data(detail);
+        if (current) setLoaded({ problemId, detail });
       })
       .catch((e) => {
-        if (current) error(e.message);
+        if (current) setFailure({ problemId, message: e.message });
       });
     return () => {
       current = false;
     };
   }, [problemId, retry]);
+  const d = loaded?.problemId === problemId ? loaded.detail : undefined,
+    err = failure?.problemId === problemId ? failure.message : "";
   if (!d)
     return (
       <main className="centered" aria-live="polite">
