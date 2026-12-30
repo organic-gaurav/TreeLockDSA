@@ -3,7 +3,7 @@ import { afterEach, test } from "node:test";
 import { strict as assert } from "node:assert";
 
 const require = createRequire(import.meta.url);
-const { api, clock } = require("../.cache/ui/api.js");
+const { api, clock, sourceLabel } = require("../.cache/ui/api.js");
 const originalFetch = globalThis.fetch;
 
 afterEach(() => {
@@ -76,4 +76,48 @@ test("normalizes fractional, negative, and non-finite elapsed times", () => {
   assert.equal(clock(65.9), "01:05");
   assert.equal(clock(-1), "00:00");
   assert.equal(clock(Number.NaN), "00:00");
+});
+
+test("labels known LeetCode problems with their external problem number", () => {
+  assert.equal(
+    sourceLabel({
+      id: 1,
+      platform: "LeetCode",
+      title: "Traversal",
+      difficulty: "Easy",
+      status: "LEARNING",
+      stage: 1,
+    }),
+    "LeetCode 144",
+  );
+});
+
+test("does not display invalid zero or missing LeetCode numbers", () => {
+  for (const id of [0, 1000]) {
+    assert.equal(
+      sourceLabel({
+        id,
+        platform: "LeetCode",
+        title: "Tree problem",
+        difficulty: "Easy",
+        status: "LEARNING",
+        stage: 1,
+      }),
+      "LeetCode",
+    );
+  }
+});
+
+test("preserves non-LeetCode platform names", () => {
+  assert.equal(
+    sourceLabel({
+      id: 1,
+      platform: "GFG",
+      title: "Traversal",
+      difficulty: "Easy",
+      status: "LEARNING",
+      stage: 1,
+    }),
+    "GFG",
+  );
 });

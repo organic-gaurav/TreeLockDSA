@@ -117,5 +117,7 @@ const lcIds = [
   1382, 173, 653, 99, 333, 669,
 ];
 export function sourceLabel(p: Item) {
-  return p.platform === "LeetCode" ? `LeetCode ${lcIds[p.id]}` : p.platform;
+  if (p.platform !== "LeetCode") return p.platform;
+  const problemId = lcIds[p.id];
+  return problemId ? `LeetCode ${problemId}` : "LeetCode";
 }
