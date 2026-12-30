@@ -140,7 +140,9 @@ function Workspace({ data: d }: { data: Detail }) {
     [draftRestored, setDraftRestored] = useState(false);
   const seen = useRef(new Set<string>()),
     testRef = useRef<HTMLDivElement>(null),
-    caseRefs = useRef<Array<HTMLButtonElement | null>>([]);
+    caseRefs = useRef<Array<HTMLButtonElement | null>>([]),
+    cancelConfirmRef = useRef<HTMLButtonElement>(null),
+    acceptConfirmRef = useRef<HTMLButtonElement>(null);
   const blind = stage === 3 && !verdict;
   const begin = useCallback(
     (level: number, l: Lang, restore = false) => {
@@ -175,6 +177,9 @@ function Workspace({ data: d }: { data: Detail }) {
       true,
     );
   }, [begin, d.progress.current_stage]);
+  useEffect(() => {
+    if (confirming) cancelConfirmRef.current?.focus();
+  }, [confirming]);
   useEffect(() => {
     if (!active) return;
     const t = setInterval(
@@ -628,17 +633,47 @@ function Workspace({ data: d }: { data: Detail }) {
       )}
       {confirming && (
         <div className="overlay">
-          <div className="panel modal">
-            <h2>Start a new attempt?</h2>
+          <div
+            className="panel modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reset-confirm-title"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                confirm(null);
+              } else if (
+                e.key === "Tab" &&
+                e.shiftKey &&
+                document.activeElement === cancelConfirmRef.current
+              ) {
+                e.preventDefault();
+                acceptConfirmRef.current?.focus();
+              } else if (
+                e.key === "Tab" &&
+                !e.shiftKey &&
+                document.activeElement === acceptConfirmRef.current
+              ) {
+                e.preventDefault();
+                cancelConfirmRef.current?.focus();
+              }
+            }}
+          >
+            <h2 id="reset-confirm-title">Start a new attempt?</h2>
             <p>
               Your current code and timer will reset. Logged mistakes stay in
               your practice history.
             </p>
             <div className="row">
-              <button className="outline" onClick={() => confirm(null)}>
+              <button
+                ref={cancelConfirmRef}
+                className="outline"
+                onClick={() => confirm(null)}
+              >
                 Cancel
               </button>
               <button
+                ref={acceptConfirmRef}
                 className="primary"
                 onClick={() => {
                   confirming();
