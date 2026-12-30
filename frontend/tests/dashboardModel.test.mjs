@@ -241,6 +241,7 @@ test("returns empty values for missing dashboard search parameters", () => {
 
 test("ignores unsupported sort parameters and uses course order", () => {
   assert.equal(parseDashboardSearch("?sort=unexpected").sort, "course");
+  assert.equal(parseDashboardSearch("?sort=review").sort, "review");
 });
 
 test("restores due-only roadmap searches from the URL", () => {
@@ -290,6 +291,45 @@ test("keeps course order as the default roadmap sort", () => {
   assert.deepEqual(
     sortPatterns(input, "course").map((pattern) => pattern.id),
     [1, 3],
+  );
+});
+
+test("sorts patterns by review-needed problems with stable course order", () => {
+  const second = {
+    ...patterns[0],
+    id: 2,
+    name: "BFS",
+    variations: [
+      {
+        id: 21,
+        name: "Level order",
+        problems: [
+          { ...problems[0], id: 4, status: "NEEDS_REVIEW" },
+          { ...problems[0], id: 5, status: "NEEDS_REVIEW" },
+        ],
+      },
+    ],
+  };
+  assert.deepEqual(
+    sortPatterns([patterns[0], second], "review").map((pattern) => pattern.id),
+    [2, 1],
+  );
+  assert.deepEqual(
+    sortPatterns([second, patterns[0]], "review").map((pattern) => pattern.id),
+    [2, 1],
+  );
+  const tied = {
+    ...second,
+    variations: [
+      {
+        ...second.variations[0],
+        problems: [{ ...problems[0], id: 4, status: "NEEDS_REVIEW" }],
+      },
+    ],
+  };
+  assert.deepEqual(
+    sortPatterns([tied, patterns[0]], "review").map((pattern) => pattern.id),
+    [1, 2],
   );
 });
 

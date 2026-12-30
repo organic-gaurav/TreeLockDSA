@@ -19,7 +19,7 @@ export type DashboardSearchState = {
   hideLocked: boolean;
 };
 
-export type PatternSort = "course" | "alphabetical" | "progress";
+export type PatternSort = "course" | "alphabetical" | "progress" | "review";
 
 export type DashboardInsights = {
   inProgress: number;
@@ -44,7 +44,7 @@ export function parseDashboardSearch(search: string): DashboardSearchState {
     query: params.get("q") || "",
     filters: filterKeys.map((key) => params.get(key) || ""),
     sort:
-      sort === "alphabetical" || sort === "progress"
+      sort === "alphabetical" || sort === "progress" || sort === "review"
         ? sort
         : "course",
     dueOnly: params.get("due") === "1",
@@ -139,6 +139,18 @@ export function sortPatterns(
   return [...patterns].sort((a, b) => {
     if (order === "alphabetical") return a.name.localeCompare(b.name);
     if (order === "progress") return a.percent - b.percent || a.id - b.id;
+    if (order === "review") {
+      const reviewCount = (pattern: Pattern) =>
+        pattern.variations.reduce(
+          (total, variation) =>
+            total +
+            variation.problems.filter(
+              (problem) => problem.status === "NEEDS_REVIEW",
+            ).length,
+          0,
+        );
+      return reviewCount(b) - reviewCount(a) || a.id - b.id;
+    }
     return a.id - b.id;
   });
 }

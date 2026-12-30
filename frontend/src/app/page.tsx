@@ -276,6 +276,7 @@ export default function Dashboard() {
                   <option value="course">Course order</option>
                   <option value="alphabetical">A–Z</option>
                   <option value="progress">Least mastered</option>
+                  <option value="review">Most review-needed</option>
                 </select>
                 <label className="search">
                   <Search size={17} />
