@@ -582,6 +582,11 @@ function Workspace({ data: d }: { data: Detail }) {
               <Timer size={15} />
               {clock(timer)}
             </span>
+            {paused && (
+              <small className="badge" role="status">
+                Paused
+              </small>
+            )}
             <button
               aria-label={paused ? "Resume practice timer" : "Pause practice timer"}
               title={paused ? "Resume timer" : "Pause timer"}
