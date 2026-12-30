@@ -11,6 +11,7 @@ const {
   getElapsedSeconds,
   getAdjustedZoom,
   getTestCaseLabel,
+  getZoomPercent,
   getNextPracticeHref,
   getStartedAtForElapsed,
   getPracticeShortcut,
@@ -205,4 +206,10 @@ test("clamps tree visualization zoom and supports a reset", () => {
 
 test("recovers from invalid tree visualization zoom state", () => {
   assert.equal(getAdjustedZoom(Number.NaN, 1), 1.25);
+});
+
+test("formats tree visualization zoom as a readable percentage", () => {
+  assert.equal(getZoomPercent(1), "100%");
+  assert.equal(getZoomPercent(1.256), "126%");
+  assert.equal(getZoomPercent(Number.NaN), "100%");
 });

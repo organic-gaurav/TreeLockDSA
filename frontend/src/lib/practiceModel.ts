@@ -58,6 +58,11 @@ export function getAdjustedZoom(scale: number, direction: ZoomDirection): number
   return Math.max(0.6, Math.min(3, current + direction * 0.25));
 }
 
+export function getZoomPercent(scale: number): string {
+  const percent = Number.isFinite(scale) ? Math.round(scale * 100) : 100;
+  return `${percent}%`;
+}
+
 export function getPracticeShortcut(
   key: string,
   modifiers: ShortcutModifiers,

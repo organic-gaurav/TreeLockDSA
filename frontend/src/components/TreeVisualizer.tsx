@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { getTreeNodeForKey, layout } from "@/lib/treeParser";
-import { getAdjustedZoom } from "@/lib/practiceModel";
+import { getAdjustedZoom, getZoomPercent } from "@/lib/practiceModel";
 const zoomControls = [
   { Icon: Minus, label: "Zoom out", direction: -1 },
   { Icon: RotateCcw, label: "Reset", direction: 0 },
@@ -27,6 +27,7 @@ export default function TreeVisualizer({ tree }: { tree: (number | null)[] }) {
       <div className="between">
         <strong>Tree visualizer</strong>
         <div className="row">
+          <small aria-live="polite">{getZoomPercent(scale)}</small>
           {zoomControls.map(({ Icon, label, direction }) => (
             <button
               className="plain"
