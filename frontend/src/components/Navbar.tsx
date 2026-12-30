@@ -37,6 +37,14 @@ export default function Navbar() {
     useNav.setState({ preview: localStorage.preview === "yes" });
     load();
   }, [path, load]);
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
   return (
     <header className="nav">
       <div className="wrap navinner">
@@ -57,11 +65,19 @@ export default function Navbar() {
           Tree<span>Lock</span>
         </Link>
         <nav>
-          <Link className={path === "/" ? "selected" : ""} href="/">
+          <Link
+            className={path === "/" ? "selected" : ""}
+            aria-current={path === "/" ? "page" : undefined}
+            href="/"
+          >
             <LayoutDashboard />
             Dashboard
           </Link>
-          <Link href="/drills" className={path === "/drills" ? "selected" : ""}>
+          <Link
+            href="/drills"
+            className={path === "/drills" ? "selected" : ""}
+            aria-current={path === "/drills" ? "page" : undefined}
+          >
             <Zap />
             Syntax Drills
           </Link>
@@ -88,13 +104,20 @@ export default function Navbar() {
           <button
             className="avatar"
             aria-label="Practice profile"
+            aria-expanded={open}
+            aria-controls="practice-profile"
             onClick={() => setOpen(!open)}
           >
             TL
           </button>
         </div>
         {open && (
-          <div className="pop profile">
+          <div
+            className="pop profile"
+            id="practice-profile"
+            role="region"
+            aria-label="Practice profile"
+          >
             <div className="between">
               <strong>Practice profile</strong>
               <button aria-label="Close" onClick={() => setOpen(false)}>
