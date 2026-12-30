@@ -121,6 +121,13 @@ test("restricts roadmap results to selected due-review problem ids", () => {
   ]);
 });
 
+test("shows no roadmap problems when the due-review list is empty", () => {
+  assert.deepEqual(
+    filterPatterns(patterns, "", { ...emptyFilters, dueIds: [] }),
+    [],
+  );
+});
+
 test("can hide mastered problems without removing other roadmap states", () => {
   const result = filterPatterns(patterns, "", {
     pattern: "",
