@@ -151,6 +151,15 @@ export function countVisibleProblems(patterns: Pattern[]): number {
   );
 }
 
+export function getDashboardMatchSummary(
+  problemCount: number,
+  patternCount: number,
+): string {
+  const problems = problemCount === 1 ? "problem" : "problems";
+  const patterns = patternCount === 1 ? "pattern" : "patterns";
+  return `${problemCount} matching ${problems} across ${patternCount} ${patterns}`;
+}
+
 export function sortPatterns(
   patterns: Pattern[],
   order: PatternSort,

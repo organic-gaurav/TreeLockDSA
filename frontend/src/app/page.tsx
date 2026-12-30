@@ -37,6 +37,7 @@ import {
   formatDashboardSearch,
   filterPatterns,
   getDashboardInsights,
+  getDashboardMatchSummary,
   getNextProblem,
   getProblemProgressLabel,
   parseDashboardSearch,
@@ -369,7 +370,7 @@ export default function Dashboard() {
           {active && (
             <div className="between matches" role="status" aria-live="polite">
               <span>
-                {matchingProblems} matching problems
+                {getDashboardMatchSummary(matchingProblems, groups.length)}
               </span>
               <button onClick={reset}>Clear all</button>
             </div>

@@ -8,6 +8,7 @@ const {
   filterPatterns,
   formatDashboardSearch,
   getDashboardInsights,
+  getDashboardMatchSummary,
   getNextProblem,
   getProblemProgressLabel,
   parseDashboardSearch,
@@ -193,6 +194,11 @@ test("selects recall, then last active, then first active, then first problem", 
 
 test("returns no next problem for an empty roadmap", () => {
   assert.equal(getNextProblem({ patterns: [], last: null }), undefined);
+});
+
+test("summarizes matching roadmap problem and pattern counts", () => {
+  assert.equal(getDashboardMatchSummary(3, 2), "3 matching problems across 2 patterns");
+  assert.equal(getDashboardMatchSummary(1, 1), "1 matching problem across 1 pattern");
 });
 
 test("serializes active search, filters, sorting, and roadmap toggles", () => {
