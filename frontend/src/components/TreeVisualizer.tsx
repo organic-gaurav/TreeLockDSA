@@ -113,7 +113,7 @@ export default function TreeVisualizer({ tree }: { tree: (number | null)[] }) {
             ))}
           </svg>
         ) : (
-          "Empty tree"
+          <span role="status">No tree nodes to display.</span>
         )}
       </div>
       {node && (
