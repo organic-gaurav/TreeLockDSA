@@ -6,6 +6,30 @@ export type Point = {
   parent: number;
   side: string;
 };
+export type TreeNavigationKey =
+  | "ArrowDown"
+  | "ArrowLeft"
+  | "ArrowRight"
+  | "ArrowUp"
+  | "Home";
+
+export function getTreeNodeForKey(
+  nodes: readonly Point[],
+  currentId: number,
+  key: TreeNavigationKey,
+): number {
+  const current = nodes[currentId];
+  if (!current) return nodes[0]?.id ?? -1;
+  if (key === "Home") return nodes[0]?.id ?? -1;
+  if (key === "ArrowUp") {
+    return current.parent >= 0 ? current.parent : current.id;
+  }
+  const children = nodes.filter((node) => node.parent === current.id);
+  if (key === "ArrowDown") return children[0]?.id ?? current.id;
+  const side = key === "ArrowLeft" ? "Left" : "Right";
+  return children.find((node) => node.side === side)?.id ?? current.id;
+}
+
 export function layout(a: (number | null)[]) {
   const nodes: Point[] = [];
   if (a[0] == null) return nodes;

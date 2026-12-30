@@ -1,7 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
-import { layout } from "@/lib/treeParser";
+import { getTreeNodeForKey, layout } from "@/lib/treeParser";
 import { getAdjustedZoom } from "@/lib/practiceModel";
 const zoomControls = [
   { Icon: Minus, label: "Zoom out", direction: -1 },
@@ -11,7 +11,8 @@ const zoomControls = [
 export default function TreeVisualizer({ tree }: { tree: (number | null)[] }) {
   const nodes = layout(tree),
     [sel, pick] = useState(0),
-    [scale, zoom] = useState(1);
+    [scale, zoom] = useState(1),
+    nodeRefs = useRef<Array<SVGGElement | null>>([]);
   const node = nodes[sel] || nodes[0];
   const path = new Set<number>();
   let idx = node?.id;
@@ -69,13 +70,27 @@ export default function TreeVisualizer({ tree }: { tree: (number | null)[] }) {
                 key={n.id}
                 onClick={() => pick(n.id)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
+                  if (
+                    event.key === "ArrowDown" ||
+                    event.key === "ArrowLeft" ||
+                    event.key === "ArrowRight" ||
+                    event.key === "ArrowUp" ||
+                    event.key === "Home"
+                  ) {
+                    event.preventDefault();
+                    const next = getTreeNodeForKey(nodes, n.id, event.key);
+                    pick(next);
+                    nodeRefs.current[next]?.focus();
+                  } else if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
                     pick(n.id);
                   }
                 }}
+                ref={(element) => {
+                  nodeRefs.current[n.id] = element;
+                }}
                 role="button"
-                tabIndex={0}
+                tabIndex={node.id === n.id ? 0 : -1}
                 aria-label={`Node ${n.val}, depth ${n.y}${
                   n.parent >= 0 ? `, child of ${nodes[n.parent].val}` : ", root"
                 }`}
