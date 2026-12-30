@@ -193,6 +193,7 @@ function Workspace({ data: d }: { data: Detail }) {
     if (useSession.getState().active)
       set({ hints: useSession.getState().hints + 1 });
   }, [set]);
+  const closeVerdict = useCallback(() => show(false), []);
   const check = useCallback(
     (final = false) => {
       const found = analyze(code, lang, final);
@@ -625,7 +626,7 @@ function Workspace({ data: d }: { data: Detail }) {
         <Modal
           run={result}
           verdict={verdict}
-          close={() => show(false)}
+          close={closeVerdict}
           again={() => begin(stage, lang)}
           next={() =>
             verdict.mastered
