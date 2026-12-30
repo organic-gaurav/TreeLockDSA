@@ -91,6 +91,7 @@ export default function TreeVisualizer({ tree }: { tree: (number | null)[] }) {
                 }}
                 role="button"
                 tabIndex={node.id === n.id ? 0 : -1}
+                aria-pressed={node.id === n.id}
                 aria-label={`Node ${n.val}, depth ${n.y}${
                   n.parent >= 0 ? `, child of ${nodes[n.parent].val}` : ", root"
                 }`}
