@@ -14,6 +14,7 @@ const {
   getPracticeShortcut,
   normalizeEditorFontSize,
   parseEditorFontSize,
+  parseEditorWordWrap,
   summarizeTestResults,
 } = require("../.cache/ui/practiceModel.js");
 
@@ -159,6 +160,13 @@ test("uses a default editor text size for missing or invalid preferences", () =>
 test("restores and clamps a stored editor text size", () => {
   assert.equal(parseEditorFontSize("18"), 18);
   assert.equal(parseEditorFontSize("100"), MAX_EDITOR_FONT_SIZE);
+});
+
+test("restores word wrap only for the explicit enabled preference", () => {
+  assert.equal(parseEditorWordWrap("on"), "on");
+  assert.equal(parseEditorWordWrap("off"), "off");
+  assert.equal(parseEditorWordWrap(null), "off");
+  assert.equal(parseEditorWordWrap("unexpected"), "off");
 });
 
 test("calculates elapsed practice time without counting fractional seconds", () => {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { editor } from "monaco-editor";
 import type { Lang } from "@/lib/api";
 import type { Issue } from "@/lib/syntaxRulesEngine";
+import type { EditorWordWrap } from "@/lib/practiceModel";
 loader.config({ paths: { vs: "/vs" } });
 type Props = {
   value: string;
@@ -17,6 +18,7 @@ type Props = {
   jump: { line: number };
   initial: number;
   fontSize: number;
+  wordWrap: EditorWordWrap;
 };
 export default function MemoryEditor(p: Props) {
   const ref = useRef<editor.IStandaloneCodeEditor | null>(null),
@@ -150,7 +152,7 @@ export default function MemoryEditor(p: Props) {
         autoClosingQuotes: p.stage === 3 ? "never" : "always",
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
-        wordWrap: "off",
+        wordWrap: p.wordWrap,
         lineNumbersMinChars: 3,
         glyphMargin: false,
         folding: false,

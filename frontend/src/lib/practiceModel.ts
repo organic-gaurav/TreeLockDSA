@@ -1,5 +1,6 @@
 export type PracticeShortcut = "run" | "submit";
 export type CaseDirection = -1 | 1;
+export type EditorWordWrap = "on" | "off";
 export type TestResultSummary = {
   total: number;
   passed: number;
@@ -27,6 +28,10 @@ export function normalizeEditorFontSize(size: number): number {
 export function parseEditorFontSize(value: string | null): number {
   if (value === null || value.trim() === "") return DEFAULT_EDITOR_FONT_SIZE;
   return normalizeEditorFontSize(Number(value));
+}
+
+export function parseEditorWordWrap(value: string | null): EditorWordWrap {
+  return value === "on" ? "on" : "off";
 }
 
 export function getElapsedSeconds(started: number, now: number): number {

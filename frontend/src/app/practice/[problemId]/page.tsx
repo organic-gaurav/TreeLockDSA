@@ -13,6 +13,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
   Pause,
+  WrapText,
   BookOpen,
   LockKeyhole,
   AlertCircle,
@@ -42,6 +43,7 @@ import {
   getPracticeShortcut,
   normalizeEditorFontSize,
   parseEditorFontSize,
+  parseEditorWordWrap,
   summarizeTestResults,
 } from "@/lib/practiceModel";
 import {
@@ -154,7 +156,8 @@ function Workspace({ data: d }: { data: Detail }) {
     [confirming, confirm] = useState<null | (() => void)>(null),
     [tested, tests] = useState(false),
     [draftRestored, setDraftRestored] = useState(false),
-    [fontSize, setFontSize] = useState(DEFAULT_EDITOR_FONT_SIZE);
+    [fontSize, setFontSize] = useState(DEFAULT_EDITOR_FONT_SIZE),
+    [wordWrap, setWordWrap] = useState<"on" | "off">("off");
   const seen = useRef(new Set<string>()),
     testRef = useRef<HTMLDivElement>(null),
     caseRefs = useRef<Array<HTMLButtonElement | null>>([]),
@@ -201,6 +204,9 @@ function Workspace({ data: d }: { data: Detail }) {
   useEffect(() => {
     setFontSize(
       parseEditorFontSize(localStorage.getItem("treelock:editor-font-size")),
+    );
+    setWordWrap(
+      parseEditorWordWrap(localStorage.getItem("treelock:editor-word-wrap")),
     );
   }, []);
   useEffect(() => {
@@ -557,6 +563,18 @@ function Workspace({ data: d }: { data: Detail }) {
             >
               A+
             </button>
+            <button
+              aria-label={wordWrap === "on" ? "Disable word wrap" : "Enable word wrap"}
+              aria-pressed={wordWrap === "on"}
+              title={wordWrap === "on" ? "Disable word wrap" : "Enable word wrap"}
+              onClick={() => {
+                const next = wordWrap === "on" ? "off" : "on";
+                setWordWrap(next);
+                localStorage.setItem("treelock:editor-word-wrap", next);
+              }}
+            >
+              <WrapText size={15} />
+            </button>
             <span className="spacer" />
             <span className="row">
               <Timer size={15} />
@@ -605,6 +623,7 @@ function Workspace({ data: d }: { data: Detail }) {
               stage={verdict ? 2 : stage}
               initial={lang === "cpp" ? 4 : 3}
               fontSize={fontSize}
+              wordWrap={wordWrap}
               readOnly={busy || !!verdict}
               jump={jump}
               ghost={p[`ghost_template_${lang}`]}
