@@ -34,6 +34,12 @@ import {
   getAdjacentCaseIndex,
   getPracticeShortcut,
 } from "@/lib/practiceModel";
+import {
+  clearPracticeDraft,
+  getPracticeDraftKey,
+  loadPracticeDraft,
+  savePracticeDraft,
+} from "@/lib/practiceDraft";
 import { useWorkspaceStore as useSession } from "@/store/useWorkspaceStore";
 import { useNav } from "@/components/Navbar";
 import MemoryEditor from "@/components/MuscleMemoryEditor";
@@ -130,16 +136,23 @@ function Workspace({ data: d }: { data: Detail }) {
     [log, expand] = useState(true),
     [mobile, tab] = useState(0),
     [confirming, confirm] = useState<null | (() => void)>(null),
-    [tested, tests] = useState(false);
+    [tested, tests] = useState(false),
+    [draftRestored, setDraftRestored] = useState(false);
   const seen = useRef(new Set<string>()),
     testRef = useRef<HTMLDivElement>(null),
     caseRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const blind = stage === 3 && !verdict;
   const begin = useCallback(
-    (level: number, l: Lang) => {
+    (level: number, l: Lang, restore = false) => {
       localStorage.lang = l;
+      const key = getPracticeDraftKey(id, level, l),
+        saved = restore
+          ? loadPracticeDraft(sessionStorage, key)
+          : { code: null, error: clearPracticeDraft(sessionStorage, key) };
+      setDraftRestored(saved.code !== null);
+      error(saved.error);
       reset(level, l);
-      edit(p[`starter_code_${l}`]);
+      edit(saved.code ?? p[`starter_code_${l}`]);
       move(l === "py" ? 3 : 4);
       bump((v) => v + 1);
       pick(0);
@@ -156,7 +169,11 @@ function Workspace({ data: d }: { data: Detail }) {
     [p, reset],
   );
   useEffect(() => {
-    begin(d.progress.current_stage, localStorage.lang === "py" ? "py" : "cpp");
+    begin(
+      d.progress.current_stage,
+      localStorage.lang === "py" ? "py" : "cpp",
+      true,
+    );
   }, [begin, d.progress.current_stage]);
   useEffect(() => {
     if (!active) return;
@@ -236,6 +253,13 @@ function Workspace({ data: d }: { data: Detail }) {
           hint_count: useSession.getState().hints,
           time_taken_sec: timer,
         });
+        if (v.mastered) {
+          const draftError = clearPracticeDraft(
+            sessionStorage,
+            getPracticeDraftKey(id, stage, lang),
+          );
+          if (draftError) error(draftError);
+        }
         set({ active: false });
         judge(v);
         show(true);
@@ -479,8 +503,15 @@ function Workspace({ data: d }: { data: Detail }) {
               issues={issues}
               onChange={(v) => {
                 edit(v);
+                setDraftRestored(false);
+                const draftError = savePracticeDraft(
+                  sessionStorage,
+                  getPracticeDraftKey(id, stage, lang),
+                  v,
+                );
+                if (draftError) error(draftError);
                 results(undefined);
-                error("");
+                if (!draftError) error("");
                 tests(false);
               }}
               onLine={move}
@@ -489,6 +520,11 @@ function Workspace({ data: d }: { data: Detail }) {
           {err && (
             <div className="notice danger" role="alert">
               {err}
+            </div>
+          )}
+          {draftRestored && !err && (
+            <div className="notice" role="status">
+              Your saved draft has been restored for this problem and stage.
             </div>
           )}
           {tested && result && (
