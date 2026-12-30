@@ -116,10 +116,26 @@ export default function Dashboard() {
     status: f[3],
   } satisfies DashboardFilters);
   const matchingProblems = countVisibleProblems(groups);
+  const allExpanded =
+    groups.length > 0 &&
+    groups.every((group) =>
+      active ? !opened.includes(group.id) : opened.includes(group.id),
+    );
   function reset() {
     query("");
     filter(["", "", "", ""]);
     toggle([]);
+  }
+  function toggleAll() {
+    toggle(
+      allExpanded
+        ? active
+          ? groups.map((group) => group.id)
+          : []
+        : active
+          ? []
+          : groups.map((group) => group.id),
+    );
   }
   return (
     <main className="wrap dashboard">
@@ -149,7 +165,11 @@ export default function Dashboard() {
           </div>
           {next ? (
             <Link href={"/practice/" + next.id} className="primary">
-              {s.last ? "Continue practice" : "Start practicing"}
+              {s.last?.problem_id === next.id
+                ? "Continue practice"
+                : next.status === "NEEDS_REVIEW"
+                  ? "Review due problem"
+                  : "Start practicing"}
               <ArrowRight size={17} />
             </Link>
           ) : (
@@ -163,89 +183,94 @@ export default function Dashboard() {
             <h2>
               Pattern roadmap <span>{s.patterns.length}</span>
             </h2>
-            <div className="tools">
-              <label className="search">
-                <Search size={17} />
-                <input
-                  ref={searchRef}
-                  value={q}
-                  placeholder="Search patterns or problems..."
-                  aria-label="Search patterns or problems"
-                  aria-keyshortcuts="/"
-                  title="Search patterns or problems (press /)"
-                  onChange={(e) => {
-                    query(e.target.value);
-                    toggle([]);
-                  }}
-                />
-                {q && (
-                  <button onClick={() => query("")} aria-label="Clear search">
-                    <X size={15} />
-                  </button>
-                )}
-              </label>
-              <button
-                className={"outline " + (count ? "tinted" : "")}
-                aria-expanded={filters}
-                aria-controls="dashboard-filters"
-                onClick={() => show(!filters)}
-              >
-                <SlidersHorizontal size={16} />
-                Filters{count ? ` (${count})` : ""}
+            <div className="roadactions">
+              <button className="plain" onClick={toggleAll}>
+                {allExpanded ? "Collapse all" : "Expand all"}
               </button>
-              {filters && (
-                <div className="pop filters" id="dashboard-filters">
-                  <div className="between">
-                    <strong>Filter problems</strong>
-                    <button
-                      aria-label="Close filters"
-                      onClick={() => show(false)}
-                    >
-                      <X size={17} />
+              <div className="tools">
+                <label className="search">
+                  <Search size={17} />
+                  <input
+                    ref={searchRef}
+                    value={q}
+                    placeholder="Search patterns or problems..."
+                    aria-label="Search patterns or problems"
+                    aria-keyshortcuts="/"
+                    title="Search patterns or problems (press /)"
+                    onChange={(e) => {
+                      query(e.target.value);
+                      toggle([]);
+                    }}
+                  />
+                  {q && (
+                    <button onClick={() => query("")} aria-label="Clear search">
+                      <X size={15} />
                     </button>
-                  </div>
-                  {["Pattern", "Difficulty", "Platform", "Mastery status"].map(
-                    (name, i) => (
-                      <label key={name}>
-                        {name}
-                        <select
-                          value={f[i]}
-                          onChange={(e) => {
-                            toggle([]);
-                            filter(
-                              f.map((x, j) => (i === j ? e.target.value : x)),
-                            );
-                          }}
-                        >
-                          <option value="">All</option>
-                          {[
-                            s.patterns.map((p) => p.name),
-                            ["Easy", "Medium", "Hard"],
-                            ["LeetCode", "GFG"],
-                            [
-                              "locked",
-                              "learning",
-                              "practicing",
-                              "mastered",
-                              "needs review",
-                            ],
-                          ][i].map((x) => (
-                            <option key={x} value={x}>
-                              {x}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    ),
                   )}
-                  <div className="between">
-                    <button onClick={reset}>Reset</button>
-                    <button className="primary" onClick={() => show(false)}>
-                      Show results
-                    </button>
+                </label>
+                <button
+                  className={"outline " + (count ? "tinted" : "")}
+                  aria-expanded={filters}
+                  aria-controls="dashboard-filters"
+                  onClick={() => show(!filters)}
+                >
+                  <SlidersHorizontal size={16} />
+                  Filters{count ? ` (${count})` : ""}
+                </button>
+                {filters && (
+                  <div className="pop filters" id="dashboard-filters">
+                    <div className="between">
+                      <strong>Filter problems</strong>
+                      <button
+                        aria-label="Close filters"
+                        onClick={() => show(false)}
+                      >
+                        <X size={17} />
+                      </button>
+                    </div>
+                    {["Pattern", "Difficulty", "Platform", "Mastery status"].map(
+                      (name, i) => (
+                        <label key={name}>
+                          {name}
+                          <select
+                            value={f[i]}
+                            onChange={(e) => {
+                              toggle([]);
+                              filter(
+                                f.map((x, j) => (i === j ? e.target.value : x)),
+                              );
+                            }}
+                          >
+                            <option value="">All</option>
+                            {[
+                              s.patterns.map((p) => p.name),
+                              ["Easy", "Medium", "Hard"],
+                              ["LeetCode", "GFG"],
+                              [
+                                "locked",
+                                "learning",
+                                "practicing",
+                                "mastered",
+                                "needs review",
+                              ],
+                            ][i].map((x) => (
+                              <option key={x} value={x}>
+                                {x}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      ),
+                    )}
+                    <div className="between">
+                      <button onClick={reset}>Reset</button>
+                      <button className="primary" onClick={() => show(false)}>
+                        Show results
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
           {active && (
