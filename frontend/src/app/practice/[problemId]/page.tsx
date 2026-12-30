@@ -772,6 +772,7 @@ function Workspace({ data: d }: { data: Detail }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="reset-confirm-title"
+            aria-describedby="reset-confirm-description"
             onKeyDown={(e) => {
               if (e.key === "Escape") {
                 e.preventDefault();
@@ -794,7 +795,7 @@ function Workspace({ data: d }: { data: Detail }) {
             }}
           >
             <h2 id="reset-confirm-title">Start a new attempt?</h2>
-            <p>
+            <p id="reset-confirm-description">
               Your current code and timer will reset. Logged mistakes stay in
               your practice history.
             </p>
