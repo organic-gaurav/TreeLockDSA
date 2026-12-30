@@ -379,6 +379,10 @@ nav a.selected:after {
   gap: 14px;
   padding: 0 19px;
 }
+.hero .hero-empty {
+  margin-top: 23px;
+  color: #c0bdd5;
+}
 .dashbody {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 30%;

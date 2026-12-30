@@ -32,7 +32,12 @@ import {
 } from "lucide-react";
 import TreeArt, { RecallArt } from "@/components/TreeArt";
 import { useNav } from "@/components/Navbar";
-import type { Item } from "@/lib/api";
+import {
+  countVisibleProblems,
+  filterPatterns,
+  getNextProblem,
+  type DashboardFilters,
+} from "@/lib/dashboardModel";
 const icons = [
   GitFork,
   Network,
@@ -100,43 +105,17 @@ export default function Dashboard() {
         )}
       </main>
     );
-  const all = s.patterns.flatMap((p) =>
-      p.variations.flatMap((v) => v.problems),
-    ),
-    next =
-      all.find((p) => p.status === "NEEDS_REVIEW") ||
-      all.find((p) => p.id === s.last?.problem_id && p.status !== "MASTERED") ||
-      all.find((p) => p.status !== "MASTERED") ||
-      all[0],
+  const next = getNextProblem(s),
     due = s.reviews.filter((r) => r.due);
-  const match = (p: Item, name: string, v: string) =>
-    `${name} ${p.title} ${v} ${p.id} ${sourceLabel(p)} ${sourceLabel(p).replace("LeetCode", "LC")}`
-      .toLowerCase()
-      .includes(q.trim().toLowerCase()) &&
-    [
-      name,
-      p.difficulty,
-      p.platform,
-      p.status.replace("_", " ").toLowerCase(),
-    ].every((x, j) => !f[j] || x === f[j]);
   const count = f.filter(Boolean).length;
   const active = !!q.trim() || !!count;
-  const groups = s.patterns
-    .map((g) => ({
-      ...g,
-      variations: g.variations
-        .map((v) => ({
-          ...v,
-          problems: v.problems.filter((p) => match(p, g.name, v.name)),
-        }))
-        .filter((v) => v.problems.length),
-    }))
-    .filter((g) => g.variations.length);
-  const matchingProblems = groups.reduce(
-    (n, g) =>
-      n + g.variations.reduce((a, v) => a + v.problems.length, 0),
-    0,
-  );
+  const groups = filterPatterns(s.patterns, q, {
+    pattern: f[0],
+    difficulty: f[1],
+    platform: f[2],
+    status: f[3],
+  } satisfies DashboardFilters);
+  const matchingProblems = countVisibleProblems(groups);
   function reset() {
     query("");
     filter(["", "", "", ""]);
@@ -168,10 +147,14 @@ export default function Dashboard() {
           >
             <i style={{ width: s.percent + "%" }} />
           </div>
-          <Link href={"/practice/" + next.id} className="primary">
-            {s.last ? "Continue practice" : "Start practicing"}
-            <ArrowRight size={17} />
-          </Link>
+          {next ? (
+            <Link href={"/practice/" + next.id} className="primary">
+              {s.last ? "Continue practice" : "Start practicing"}
+              <ArrowRight size={17} />
+            </Link>
+          ) : (
+            <p className="hero-empty">No practice problems available yet.</p>
+          )}
         </div>
       </section>
       <div className="dashbody">
