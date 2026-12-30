@@ -9,6 +9,7 @@ const {
   formatDashboardSearch,
   getDashboardInsights,
   getNextProblem,
+  getProblemProgressLabel,
   parseDashboardSearch,
   sortPatterns,
 } = require("../.cache/ui/dashboardModel.js");
@@ -364,6 +365,14 @@ test("summarizes in-progress, due, completed, and locked learning counts", () =>
     completedPatterns: 1,
     locked: 1,
   });
+});
+
+test("labels roadmap problem progress and review states", () => {
+  assert.equal(getProblemProgressLabel("LEARNING", 2, false), "Stage 2");
+  assert.equal(getProblemProgressLabel("NEEDS_REVIEW", 3, false), "Review due");
+  assert.equal(getProblemProgressLabel("MASTERED", 3, false), "Mastered");
+  assert.equal(getProblemProgressLabel("LOCKED", 1, true), "Preview");
+  assert.equal(getProblemProgressLabel("LOCKED", 1, false), "Stage 1");
 });
 
 const emptyFilters = {

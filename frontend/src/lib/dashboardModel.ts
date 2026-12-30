@@ -28,6 +28,17 @@ export type DashboardInsights = {
   locked: number;
 };
 
+export function getProblemProgressLabel(
+  status: string,
+  stage: number,
+  preview: boolean,
+): string {
+  if (status === "LOCKED" && preview) return "Preview";
+  if (status === "MASTERED") return "Mastered";
+  if (status === "NEEDS_REVIEW") return "Review due";
+  return `Stage ${stage}`;
+}
+
 const filterKeys = ["pattern", "difficulty", "platform", "status"] as const;
 
 const noFilters: DashboardFilters = {

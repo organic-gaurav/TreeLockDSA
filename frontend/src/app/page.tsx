@@ -38,6 +38,7 @@ import {
   filterPatterns,
   getDashboardInsights,
   getNextProblem,
+  getProblemProgressLabel,
   parseDashboardSearch,
   sortPatterns,
   type DashboardFilters,
@@ -468,11 +469,11 @@ export default function Dashboard() {
                                 {p.title}
                                 <small>
                                   {sourceLabel(p)} ·{" "}
-                                  {p.status === "LOCKED" && preview
-                                    ? "Preview"
-                                    : p.status === "MASTERED"
-                                      ? "Mastered"
-                                      : "Stage " + p.stage}
+                                  {getProblemProgressLabel(
+                                    p.status,
+                                    p.stage,
+                                    preview,
+                                  )}
                                 </small>
                               </span>
                               <em className={p.difficulty}>{p.difficulty}</em>
