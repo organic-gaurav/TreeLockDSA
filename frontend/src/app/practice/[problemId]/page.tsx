@@ -30,6 +30,7 @@ import {
   type Verdict,
 } from "@/lib/api";
 import { analyze, type Issue } from "@/lib/syntaxRulesEngine";
+import { getPracticeShortcut } from "@/lib/practiceModel";
 import { useWorkspaceStore as useSession } from "@/store/useWorkspaceStore";
 import { useNav } from "@/components/Navbar";
 import MemoryEditor from "@/components/MuscleMemoryEditor";
@@ -258,7 +259,25 @@ function Workspace({ data: d }: { data: Detail }) {
     ) as (number | null)[];
   if (!version) return null;
   return (
-    <main className="workspace">
+    <main
+      className="workspace"
+      onKeyDown={(e) => {
+        const action = getPracticeShortcut(e.key, e);
+        if (
+          !action ||
+          e.repeat ||
+          busy ||
+          verdict ||
+          modal ||
+          confirming ||
+          (action === "run" && stage === 3)
+        ) {
+          return;
+        }
+        e.preventDefault();
+        void execute(action === "submit");
+      }}
+    >
       <div className="wsbar">
         <Link className="row" href="/">
           <ChevronLeft size={16} />
@@ -474,6 +493,8 @@ function Workspace({ data: d }: { data: Detail }) {
                   <button
                     disabled={busy}
                     className="outline"
+                    title="Run tests (Ctrl/Cmd+Enter)"
+                    aria-keyshortcuts="Control+Enter Meta+Enter"
                     onClick={() => execute(false)}
                   >
                     <Play size={14} />
@@ -483,6 +504,8 @@ function Workspace({ data: d }: { data: Detail }) {
                 <button
                   disabled={busy}
                   className="primary"
+                  title="Submit attempt (Ctrl/Cmd+Shift+Enter)"
+                  aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter"
                   onClick={() => execute(true)}
                 >
                   <Send size={15} />
