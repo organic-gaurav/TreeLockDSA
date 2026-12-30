@@ -36,6 +36,7 @@ import {
   MAX_EDITOR_FONT_SIZE,
   MIN_EDITOR_FONT_SIZE,
   getElapsedSeconds,
+  getNextPracticeHref,
   getStartedAtForElapsed,
   getAdjacentCaseIndex,
   getPracticeShortcut,
@@ -123,6 +124,7 @@ const stages = ["Ghost & guided", "Guardrail", "Blind mastery"];
 function Workspace({ data: d }: { data: Detail }) {
   const p = d.problem,
     id = p.id;
+  const totalProblems = useNav((state) => state.stats?.total ?? 0);
   const {
     stage,
     language: lang,
@@ -341,7 +343,10 @@ function Workspace({ data: d }: { data: Detail }) {
         </Link>
         <ChevronRight size={14} />
         <span>{d.pattern.name}</span>
-        <span className="wscount">{id} / 69</span>
+        <span className="wscount">
+          {id}
+          {totalProblems ? ` / ${totalProblems}` : ""}
+        </span>
         <div className="wsstages">
           {stages.map((name, i) => (
             <button
@@ -734,7 +739,7 @@ function Workspace({ data: d }: { data: Detail }) {
           again={() => begin(stage, lang)}
           next={() =>
             verdict.mastered
-              ? router.push(id === 69 ? "/" : "/practice/" + (id + 1))
+              ? router.push(getNextPracticeHref(id, totalProblems))
               : begin(stage + 1, lang)
           }
         />

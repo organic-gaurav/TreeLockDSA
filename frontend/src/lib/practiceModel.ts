@@ -39,6 +39,12 @@ export function getStartedAtForElapsed(now: number, elapsed: number): number {
   return now - Math.max(0, Math.floor(elapsed)) * 1000;
 }
 
+export function getNextPracticeHref(problemId: number, totalProblems: number): string {
+  return totalProblems > 0 && problemId >= totalProblems
+    ? "/"
+    : `/practice/${problemId + 1}`;
+}
+
 export function getPracticeShortcut(
   key: string,
   modifiers: ShortcutModifiers,

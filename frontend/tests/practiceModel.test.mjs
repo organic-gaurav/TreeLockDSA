@@ -9,6 +9,7 @@ const {
   MAX_EDITOR_FONT_SIZE,
   MIN_EDITOR_FONT_SIZE,
   getElapsedSeconds,
+  getNextPracticeHref,
   getStartedAtForElapsed,
   getPracticeShortcut,
   normalizeEditorFontSize,
@@ -170,4 +171,10 @@ test("reconstructs the start time when resuming a paused timer", () => {
   assert.equal(getStartedAtForElapsed(10000, 3), 7000);
   assert.equal(getStartedAtForElapsed(10000, -2), 10000);
   assert.equal(getStartedAtForElapsed(Number.NaN, 3), 0);
+});
+
+test("navigates to the next problem or back to the roadmap at the end", () => {
+  assert.equal(getNextPracticeHref(4, 69), "/practice/5");
+  assert.equal(getNextPracticeHref(69, 69), "/");
+  assert.equal(getNextPracticeHref(4, 0), "/practice/5");
 });
