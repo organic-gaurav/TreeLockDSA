@@ -70,6 +70,9 @@ export function filterPatterns(
               problem.title,
               variation.name,
               problem.id,
+              problem.difficulty,
+              problem.platform,
+              problem.status.replace("_", " "),
               sourceLabel(problem),
               sourceLabel(problem).replace("LeetCode", "LC"),
             ]

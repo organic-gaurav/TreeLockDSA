@@ -76,6 +76,17 @@ test("search matches the pattern and variation names", () => {
   assert.equal(countVisibleProblems(filterPatterns(patterns, "tree height")), 2);
 });
 
+test("search matches difficulty and readable mastery status", () => {
+  assert.equal(countVisibleProblems(filterPatterns(patterns, "easy")), 3);
+  assert.deepEqual(
+    filterPatterns(patterns, "needs review")[0].variations[0].problems.map(
+      (problem) => problem.id,
+    ),
+    [2],
+  );
+  assert.equal(countVisibleProblems(filterPatterns(patterns, "mastered")), 1);
+});
+
 test("search matches platform labels and their LeetCode abbreviation", () => {
   assert.deepEqual(
     filterPatterns(patterns, "LC 144")[0].variations[0].problems.map((p) => p.id),
