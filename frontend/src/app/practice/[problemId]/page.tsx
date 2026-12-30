@@ -148,6 +148,7 @@ function Workspace({ data: d }: { data: Detail }) {
   const seen = useRef(new Set<string>()),
     testRef = useRef<HTMLDivElement>(null),
     caseRefs = useRef<Array<HTMLButtonElement | null>>([]),
+    mobileTabRefs = useRef<Array<HTMLButtonElement | null>>([]),
     cancelConfirmRef = useRef<HTMLButtonElement>(null),
     acceptConfirmRef = useRef<HTMLButtonElement>(null);
   const blind = stage === 3 && !verdict;
@@ -348,23 +349,48 @@ function Workspace({ data: d }: { data: Detail }) {
           ))}
         </div>
       </div>
-      <div className="mobiletabs">
+      <div className="mobiletabs" role="tablist" aria-label="Practice workspace">
         {["Problem", "Code", "Logic log"].map((x, i) => (
           <button
             key={x}
-            aria-pressed={mobile === i}
+            ref={(element) => {
+              mobileTabRefs.current[i] = element;
+            }}
+            id={`workspace-tab-${i}`}
+            role="tab"
+            aria-selected={mobile === i}
+            aria-controls={i === 2 && !log ? undefined : `workspace-panel-${i}`}
+            tabIndex={mobile === i ? 0 : -1}
             onClick={() => {
               expand(true);
               tab(i);
             }}
             className={mobile === i ? "chosen" : ""}
+            onKeyDown={(e) => {
+              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+              e.preventDefault();
+              const next = getAdjacentCaseIndex(
+                i,
+                3,
+                e.key === "ArrowRight" ? 1 : -1,
+              );
+              expand(true);
+              tab(next);
+              mobileTabRefs.current[next]?.focus();
+            }}
           >
             {x}
           </button>
         ))}
       </div>
       <div className={"ide " + (log ? "" : "collapsed")}>
-        <aside className={"pane leftpane " + (mobile === 0 ? "mobile" : "")}>
+        <aside
+          id="workspace-panel-0"
+          role="tabpanel"
+          aria-labelledby="workspace-tab-0"
+          tabIndex={0}
+          className={"pane leftpane " + (mobile === 0 ? "mobile" : "")}
+        >
           <div className="panehead">
             <BookOpen />
             Problem{" "}
@@ -475,7 +501,13 @@ function Workspace({ data: d }: { data: Detail }) {
             </div>
           </div>
         </aside>
-        <section className={"pane codepane " + (mobile === 1 ? "mobile" : "")}>
+        <section
+          id="workspace-panel-1"
+          role="tabpanel"
+          aria-labelledby="workspace-tab-1"
+          tabIndex={0}
+          className={"pane codepane " + (mobile === 1 ? "mobile" : "")}
+        >
           <div className="panehead">
             <Code2 />
             <select
@@ -632,14 +664,23 @@ function Workspace({ data: d }: { data: Detail }) {
           </div>
         </section>
         {log && (
-          <aside className={"pane rightpane " + (mobile === 2 ? "mobile" : "")}>
+          <aside
+            id="workspace-panel-2"
+            role="tabpanel"
+            aria-labelledby="workspace-tab-2"
+            tabIndex={0}
+            className={"pane rightpane " + (mobile === 2 ? "mobile" : "")}
+          >
             <div className="panehead">
               <Lightbulb />
               Logic log <span className="badge">Hinglish</span>
               <button
                 aria-label="Collapse logic log"
                 className="ml-auto"
-                onClick={() => expand(false)}
+                onClick={() => {
+                  expand(false);
+                  if (mobile === 2) tab(1);
+                }}
               >
                 <PanelRightClose size={17} />
               </button>
