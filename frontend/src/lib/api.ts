@@ -103,7 +103,8 @@ export async function api<T>(url: string, data?: unknown): Promise<T> {
   return res.json();
 }
 export function clock(t: number) {
-  return [Math.floor(t / 60), t % 60]
+  const seconds = Number.isFinite(t) ? Math.max(0, Math.floor(t)) : 0;
+  return [Math.floor(seconds / 60), seconds % 60]
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
 }

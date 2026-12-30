@@ -71,3 +71,9 @@ test("formats elapsed time with zero-padded minutes and seconds", () => {
   assert.equal(clock(65), "01:05");
   assert.equal(clock(600), "10:00");
 });
+
+test("normalizes fractional, negative, and non-finite elapsed times", () => {
+  assert.equal(clock(65.9), "01:05");
+  assert.equal(clock(-1), "00:00");
+  assert.equal(clock(Number.NaN), "00:00");
+});
