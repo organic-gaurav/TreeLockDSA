@@ -58,7 +58,8 @@ export default function Modal({
         className="panel modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Practice verdict"
+        aria-labelledby="verdict-title"
+        aria-describedby="verdict-description"
       >
         <button
           ref={closeRef}
@@ -69,14 +70,14 @@ export default function Modal({
           <X size={18} />
         </button>
         <Icon className={won ? "green" : "purple"} size={36} />
-        <h2>
+        <h2 id="verdict-title">
           {won
             ? "Problem mastered!"
             : advance
               ? `Stage ${stage} complete`
               : "Another rep needed"}
         </h2>
-        <p>
+        <p id="verdict-description">
           {won
             ? `Your next recall is in ${verdict.interval_days} day${verdict.interval_days === 1 ? "" : "s"}.`
             : advance
