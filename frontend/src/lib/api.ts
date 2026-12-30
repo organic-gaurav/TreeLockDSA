@@ -84,7 +84,7 @@ export type Drill = {
 export async function api<T>(url: string, data?: unknown): Promise<T> {
   const res = await fetch(
     "/api/" + url,
-    data
+    data !== undefined
       ? {
           method: "POST",
           headers: { "Content-Type": "application/json" },

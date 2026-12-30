@@ -33,6 +33,17 @@ test("serializes POST data as JSON", async () => {
   assert.deepEqual(JSON.parse(request[1].body), { code: "return root" });
 });
 
+test("keeps explicitly supplied null data as a POST request", async () => {
+  let request;
+  globalThis.fetch = async (...args) => {
+    request = args;
+    return { ok: true, json: async () => ({ accepted: true }) };
+  };
+  await api("execute", null);
+  assert.equal(request[1].method, "POST");
+  assert.equal(request[1].body, "null");
+});
+
 test("surfaces API-provided error details", async () => {
   globalThis.fetch = async () => ({
     ok: false,
