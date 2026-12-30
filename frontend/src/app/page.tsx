@@ -36,6 +36,7 @@ import {
   countVisibleProblems,
   formatDashboardSearch,
   filterPatterns,
+  getDashboardInsights,
   getNextProblem,
   parseDashboardSearch,
   sortPatterns,
@@ -128,7 +129,8 @@ export default function Dashboard() {
       </main>
     );
   const next = getNextProblem(s),
-    due = s.reviews.filter((r) => r.due);
+    due = s.reviews.filter((r) => r.due),
+    insights = getDashboardInsights(s);
   const count = f.filter(Boolean).length;
   const active = !!q.trim() || !!count;
   const groups = sortPatterns(
@@ -201,6 +203,19 @@ export default function Dashboard() {
             <p className="hero-empty">No practice problems available yet.</p>
           )}
         </div>
+      </section>
+      <section className="insights" aria-label="Learning overview">
+        {[
+          ["In progress", insights.inProgress],
+          ["Reviews due", insights.dueReviews],
+          ["Patterns complete", `${insights.completedPatterns}/${s.patterns.length}`],
+          ["Locked problems", insights.locked],
+        ].map(([label, value]) => (
+          <div className="insight" key={label}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </div>
+        ))}
       </section>
       <div className="dashbody">
         <section className="roadmap">

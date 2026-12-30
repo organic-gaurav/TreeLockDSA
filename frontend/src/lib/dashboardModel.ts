@@ -15,6 +15,13 @@ export type DashboardSearchState = {
 
 export type PatternSort = "course" | "alphabetical" | "progress";
 
+export type DashboardInsights = {
+  inProgress: number;
+  dueReviews: number;
+  completedPatterns: number;
+  locked: number;
+};
+
 const filterKeys = ["pattern", "difficulty", "platform", "status"] as const;
 
 const noFilters: DashboardFilters = {
@@ -116,6 +123,23 @@ export function sortPatterns(
     if (order === "progress") return a.percent - b.percent || a.id - b.id;
     return a.id - b.id;
   });
+}
+
+export function getDashboardInsights(stats: Stats): DashboardInsights {
+  const problems = stats.patterns.flatMap((pattern) =>
+    pattern.variations.flatMap((variation) => variation.problems),
+  );
+  return {
+    inProgress: problems.filter(
+      (problem) =>
+        problem.status === "LEARNING" || problem.status === "PRACTICING",
+    ).length,
+    dueReviews: stats.reviews.filter((review) => review.due).length,
+    completedPatterns: stats.patterns.filter(
+      (pattern) => pattern.percent === 100,
+    ).length,
+    locked: problems.filter((problem) => problem.status === "LOCKED").length,
+  };
 }
 
 export function getNextProblem(

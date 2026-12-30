@@ -7,6 +7,7 @@ const {
   countVisibleProblems,
   filterPatterns,
   formatDashboardSearch,
+  getDashboardInsights,
   getNextProblem,
   parseDashboardSearch,
   sortPatterns,
@@ -212,6 +213,39 @@ test("keeps course order as the default roadmap sort", () => {
     sortPatterns(input, "course").map((pattern) => pattern.id),
     [1, 3],
   );
+});
+
+test("summarizes in-progress, due, completed, and locked learning counts", () => {
+  const stats = {
+    patterns: [
+      patterns[0],
+      {
+        ...patterns[0],
+        id: 2,
+        percent: 100,
+        variations: [
+          {
+            id: 21,
+            name: "Locked practice",
+            problems: [
+              { ...problems[0], id: 4, status: "LOCKED" },
+              { ...problems[0], id: 5, status: "PRACTICING" },
+            ],
+          },
+        ],
+      },
+    ],
+    reviews: [
+      { id: 1, title: "Due", date: "2025-01-01", due: true },
+      { id: 2, title: "Later", date: "2025-02-01", due: false },
+    ],
+  };
+  assert.deepEqual(getDashboardInsights(stats), {
+    inProgress: 2,
+    dueReviews: 1,
+    completedPatterns: 1,
+    locked: 1,
+  });
 });
 
 const emptyFilters = {

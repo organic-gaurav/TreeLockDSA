@@ -383,6 +383,28 @@ nav a.selected:after {
   margin-top: 23px;
   color: #c0bdd5;
 }
+.insights {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.insight {
+  display: grid;
+  gap: 7px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #12131a;
+}
+.insight span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.insight strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
 .dashbody {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 30%;
@@ -1272,6 +1294,9 @@ pre {
     display: flex;
     flex-direction: column;
   }
+  .insights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .side {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1328,6 +1353,13 @@ pre {
   }
   .dashboard {
     padding-top: 18px;
+  }
+  .insights {
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .insight {
+    padding: 11px 12px;
   }
   .hero {
     border-radius: 15px;
