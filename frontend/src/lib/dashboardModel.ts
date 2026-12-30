@@ -99,7 +99,7 @@ export function filterPatterns(
   filters: DashboardFilters = noFilters,
 ): Pattern[] {
   const rawSearch = query.trim().toLowerCase();
-  const idSearch = rawSearch.match(/^#(\d+)$/)?.[1];
+  const idSearch = rawSearch.match(/^#(\d+)$/)?.[1]?.replace(/^0+(?=\d)/, "");
   const search = idSearch ? "" : rawSearch;
   return patterns
     .map((pattern) => ({

@@ -89,6 +89,7 @@ test("searches for an exact roadmap problem id with a hash prefix", () => {
     ),
     [2],
   );
+  assert.deepEqual(filterPatterns(patterns, "#02"), result);
   assert.deepEqual(filterPatterns(patterns, "#22"), []);
 });
 
