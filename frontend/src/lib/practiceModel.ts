@@ -7,6 +7,7 @@ export type TestResultSummary = {
   passed: number;
   failed: number;
 };
+export type TestCaseOutcome = { passed: boolean };
 
 type ShortcutModifiers = {
   ctrlKey: boolean;
@@ -88,4 +89,12 @@ export function summarizeTestResults(
     passed,
     failed: results.length - passed,
   };
+}
+
+export function getTestCaseLabel(
+  index: number,
+  result?: TestCaseOutcome,
+): string {
+  const outcome = result ? (result.passed ? ", passed" : ", failed") : "";
+  return `Case ${index + 1}${outcome}`;
 }

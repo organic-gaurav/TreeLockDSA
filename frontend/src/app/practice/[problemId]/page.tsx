@@ -37,6 +37,7 @@ import {
   MAX_EDITOR_FONT_SIZE,
   MIN_EDITOR_FONT_SIZE,
   getElapsedSeconds,
+  getTestCaseLabel,
   getNextPracticeHref,
   getStartedAtForElapsed,
   getAdjacentCaseIndex,
@@ -466,13 +467,7 @@ function Workspace({ data: d }: { data: Detail }) {
                       caseRefs.current[i] = element;
                     }}
                     aria-pressed={idx === i}
-                    aria-label={`Case ${i + 1}${
-                      result
-                        ? result.results[i].passed
-                          ? ", passed"
-                          : ", failed"
-                        : ""
-                    }`}
+                    aria-label={getTestCaseLabel(i, result?.results[i])}
                     className={
                       (idx === i ? "chosen " : "") +
                       (result
@@ -500,18 +495,25 @@ function Workspace({ data: d }: { data: Detail }) {
                   </button>
                 ))}
               </div>
-              <small>Input arguments</small>
-              <pre>{JSON.stringify(c.input)}</pre>
-              <small>Expected</small>
-              <pre>{JSON.stringify(c.expected)}</pre>
-              {actual && (
-                <>
-                  <small>Actual</small>
-                  <pre className={actual.passed ? "green" : "danger"}>
-                    {JSON.stringify(actual.actual)}
-                  </pre>
-                </>
-              )}
+              <div
+                className="case-results"
+                role="region"
+                aria-label={`${getTestCaseLabel(idx)} details`}
+                aria-live="polite"
+              >
+                <small>Input arguments</small>
+                <pre>{JSON.stringify(c.input)}</pre>
+                <small>Expected</small>
+                <pre>{JSON.stringify(c.expected)}</pre>
+                {actual && (
+                  <>
+                    <small>Actual</small>
+                    <pre className={actual.passed ? "green" : "danger"}>
+                      {JSON.stringify(actual.actual)}
+                    </pre>
+                  </>
+                )}
+              </div>
               {result?.error && (!blind || verdict) && (
                 <pre className="danger">
                   {result.hint + "\n" + result.error}

@@ -10,6 +10,7 @@ const {
   MIN_EDITOR_FONT_SIZE,
   getElapsedSeconds,
   getAdjustedZoom,
+  getTestCaseLabel,
   getNextPracticeHref,
   getStartedAtForElapsed,
   getPracticeShortcut,
@@ -134,6 +135,12 @@ test("summarizes an empty result set without inventing passes", () => {
     passed: 0,
     failed: 0,
   });
+});
+
+test("labels test cases with optional execution outcomes", () => {
+  assert.equal(getTestCaseLabel(0), "Case 1");
+  assert.equal(getTestCaseLabel(2, { passed: true }), "Case 3, passed");
+  assert.equal(getTestCaseLabel(4, { passed: false }), "Case 5, failed");
 });
 
 test("clamps editor text size to accessible minimum and maximum values", () => {
