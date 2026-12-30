@@ -206,6 +206,7 @@ export default function Dashboard() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={s.percent}
+            aria-valuetext={`${s.mastered} of ${s.total} problems mastered`}
           >
             <i style={{ width: s.percent + "%" }} />
           </div>
@@ -429,6 +430,7 @@ export default function Dashboard() {
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={g.percent}
+                    aria-valuetext={`${g.mastered} of ${g.total} problems mastered`}
                   >
                     <small>
                       {g.mastered} / {g.total}
