@@ -33,6 +33,7 @@ import { analyze, type Issue } from "@/lib/syntaxRulesEngine";
 import {
   getAdjacentCaseIndex,
   getPracticeShortcut,
+  summarizeTestResults,
 } from "@/lib/practiceModel";
 import {
   clearPracticeDraft,
@@ -283,6 +284,7 @@ function Workspace({ data: d }: { data: Detail }) {
   }
   const c = p.test_cases_json[idx],
     actual = result?.results[idx],
+    runSummary = result ? summarizeTestResults(result.results) : null,
     tree = (
       [44, 45, 46, 63, 62].includes(id)
         ? idx === 0
@@ -532,11 +534,12 @@ function Workspace({ data: d }: { data: Detail }) {
               Your saved draft has been restored for this problem and stage.
             </div>
           )}
-          {tested && result && (
+          {tested && result && runSummary && (
             <div className="notice" role="status" aria-live="polite">
               <span className={result.passed ? "green" : "danger"}>
-                {result.results.filter((r) => r.passed).length}/
-                {result.results.length} tests passed
+                {`${runSummary.passed}/${runSummary.total} tests passed${
+                  runSummary.failed ? ` · ${runSummary.failed} failed` : ""
+                }`}
               </span>{" "}
               ·{" "}
               {result.runner === "reference"

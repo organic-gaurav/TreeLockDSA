@@ -1,5 +1,10 @@
 export type PracticeShortcut = "run" | "submit";
 export type CaseDirection = -1 | 1;
+export type TestResultSummary = {
+  total: number;
+  passed: number;
+  failed: number;
+};
 
 type ShortcutModifiers = {
   ctrlKey: boolean;
@@ -27,4 +32,15 @@ export function getAdjacentCaseIndex(
 ): number {
   if (count <= 0) return -1;
   return ((current + direction) % count + count) % count;
+}
+
+export function summarizeTestResults(
+  results: readonly { passed: boolean }[],
+): TestResultSummary {
+  const passed = results.filter((result) => result.passed).length;
+  return {
+    total: results.length,
+    passed,
+    failed: results.length - passed,
+  };
 }

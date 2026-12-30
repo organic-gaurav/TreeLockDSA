@@ -3,9 +3,11 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 
 const require = createRequire(import.meta.url);
-const { getAdjacentCaseIndex, getPracticeShortcut } = require(
-  "../.cache/ui/practiceModel.js",
-);
+const {
+  getAdjacentCaseIndex,
+  getPracticeShortcut,
+  summarizeTestResults,
+} = require("../.cache/ui/practiceModel.js");
 
 test("Ctrl+Enter maps to running tests", () => {
   assert.equal(
@@ -96,4 +98,30 @@ test("moves backward through test cases and wraps to the last", () => {
 
 test("returns no selection when there are no test cases", () => {
   assert.equal(getAdjacentCaseIndex(0, 0, 1), -1);
+});
+
+test("summarizes all passing results", () => {
+  assert.deepEqual(
+    summarizeTestResults([{ passed: true }, { passed: true }]),
+    { total: 2, passed: 2, failed: 0 },
+  );
+});
+
+test("summarizes mixed and failed results", () => {
+  assert.deepEqual(
+    summarizeTestResults([
+      { passed: true },
+      { passed: false },
+      { passed: false },
+    ]),
+    { total: 3, passed: 1, failed: 2 },
+  );
+});
+
+test("summarizes an empty result set without inventing passes", () => {
+  assert.deepEqual(summarizeTestResults([]), {
+    total: 0,
+    passed: 0,
+    failed: 0,
+  });
 });
