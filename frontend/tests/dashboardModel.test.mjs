@@ -3,9 +3,13 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 
 const require = createRequire(import.meta.url);
-const { countVisibleProblems, filterPatterns, getNextProblem } = require(
-  "../.cache/ui/dashboardModel.js",
-);
+const {
+  countVisibleProblems,
+  filterPatterns,
+  formatDashboardSearch,
+  getNextProblem,
+  parseDashboardSearch,
+} = require("../.cache/ui/dashboardModel.js");
 
 const problems = [
   {
@@ -125,6 +129,34 @@ test("selects recall, then last active, then first active, then first problem", 
 
 test("returns no next problem for an empty roadmap", () => {
   assert.equal(getNextProblem({ patterns: [], last: null }), undefined);
+});
+
+test("serializes active search and filters into shareable parameters", () => {
+  assert.equal(
+    formatDashboardSearch("  tree & graph ", ["DFS", "Easy", "", ""]),
+    "?q=tree+%26+graph&pattern=DFS&difficulty=Easy",
+  );
+});
+
+test("omits empty dashboard search parameters", () => {
+  assert.equal(formatDashboardSearch("", ["", "", "", ""]), "");
+});
+
+test("restores dashboard search and filter parameters", () => {
+  assert.deepEqual(
+    parseDashboardSearch("?q=tree+%26+graph&pattern=DFS&status=needs+review"),
+    {
+      query: "tree & graph",
+      filters: ["DFS", "", "", "needs review"],
+    },
+  );
+});
+
+test("returns empty values for missing dashboard search parameters", () => {
+  assert.deepEqual(parseDashboardSearch(""), {
+    query: "",
+    filters: ["", "", "", ""],
+  });
 });
 
 const emptyFilters = {

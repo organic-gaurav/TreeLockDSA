@@ -7,12 +7,40 @@ export type DashboardFilters = {
   status: string;
 };
 
+export type DashboardSearchState = {
+  query: string;
+  filters: string[];
+};
+
+const filterKeys = ["pattern", "difficulty", "platform", "status"] as const;
+
 const noFilters: DashboardFilters = {
   pattern: "",
   difficulty: "",
   platform: "",
   status: "",
 };
+
+export function parseDashboardSearch(search: string): DashboardSearchState {
+  const params = new URLSearchParams(search);
+  return {
+    query: params.get("q") || "",
+    filters: filterKeys.map((key) => params.get(key) || ""),
+  };
+}
+
+export function formatDashboardSearch(
+  query: string,
+  filters: readonly string[],
+): string {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set("q", query.trim());
+  filterKeys.forEach((key, index) => {
+    if (filters[index]) params.set(key, filters[index]);
+  });
+  const search = params.toString();
+  return search ? `?${search}` : "";
+}
 
 export function filterPatterns(
   patterns: Pattern[],

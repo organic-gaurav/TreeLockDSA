@@ -34,8 +34,10 @@ import TreeArt, { RecallArt } from "@/components/TreeArt";
 import { useNav } from "@/components/Navbar";
 import {
   countVisibleProblems,
+  formatDashboardSearch,
   filterPatterns,
   getNextProblem,
+  parseDashboardSearch,
   type DashboardFilters,
 } from "@/lib/dashboardModel";
 const icons = [
@@ -68,7 +70,23 @@ export default function Dashboard() {
     [filters, show] = useState(false),
     [f, filter] = useState(["", "", "", ""]),
     [opened, toggle] = useState<number[]>([]),
-    searchRef = useRef<HTMLInputElement>(null);
+    searchRef = useRef<HTMLInputElement>(null),
+    [urlReady, setUrlReady] = useState(false);
+  useEffect(() => {
+    const state = parseDashboardSearch(window.location.search);
+    query(state.query);
+    filter(state.filters);
+    setUrlReady(true);
+  }, []);
+  useEffect(() => {
+    if (!urlReady) return;
+    const search = formatDashboardSearch(q, f);
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${search}${window.location.hash}`,
+    );
+  }, [f, q, urlReady]);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
       const target = e.target;
