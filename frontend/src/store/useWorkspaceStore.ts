@@ -7,6 +7,7 @@ type Session = {
   hints: number;
   timer: number;
   active: boolean;
+  paused: boolean;
   started: number;
 };
 export const useWorkspaceStore = create<
@@ -22,6 +23,7 @@ export const useWorkspaceStore = create<
   timer: 0,
   started: 0,
   active: false,
+  paused: false,
   set,
   reset: (stage, language) =>
     set({
@@ -31,6 +33,7 @@ export const useWorkspaceStore = create<
       hints: 0,
       timer: 0,
       active: true,
+      paused: false,
       started: Date.now(),
     }),
 }));

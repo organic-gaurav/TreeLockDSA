@@ -8,6 +8,8 @@ const {
   DEFAULT_EDITOR_FONT_SIZE,
   MAX_EDITOR_FONT_SIZE,
   MIN_EDITOR_FONT_SIZE,
+  getElapsedSeconds,
+  getStartedAtForElapsed,
   getPracticeShortcut,
   normalizeEditorFontSize,
   parseEditorFontSize,
@@ -156,4 +158,16 @@ test("uses a default editor text size for missing or invalid preferences", () =>
 test("restores and clamps a stored editor text size", () => {
   assert.equal(parseEditorFontSize("18"), 18);
   assert.equal(parseEditorFontSize("100"), MAX_EDITOR_FONT_SIZE);
+});
+
+test("calculates elapsed practice time without counting fractional seconds", () => {
+  assert.equal(getElapsedSeconds(1000, 7650), 6);
+  assert.equal(getElapsedSeconds(7650, 1000), 0);
+  assert.equal(getElapsedSeconds(Number.NaN, 5000), 0);
+});
+
+test("reconstructs the start time when resuming a paused timer", () => {
+  assert.equal(getStartedAtForElapsed(10000, 3), 7000);
+  assert.equal(getStartedAtForElapsed(10000, -2), 10000);
+  assert.equal(getStartedAtForElapsed(Number.NaN, 3), 0);
 });

@@ -29,6 +29,16 @@ export function parseEditorFontSize(value: string | null): number {
   return normalizeEditorFontSize(Number(value));
 }
 
+export function getElapsedSeconds(started: number, now: number): number {
+  if (!Number.isFinite(started) || !Number.isFinite(now)) return 0;
+  return Math.max(0, Math.floor((now - started) / 1000));
+}
+
+export function getStartedAtForElapsed(now: number, elapsed: number): number {
+  if (!Number.isFinite(now) || !Number.isFinite(elapsed)) return 0;
+  return now - Math.max(0, Math.floor(elapsed)) * 1000;
+}
+
 export function getPracticeShortcut(
   key: string,
   modifiers: ShortcutModifiers,

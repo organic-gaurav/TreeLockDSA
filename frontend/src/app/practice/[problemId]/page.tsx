@@ -12,6 +12,7 @@ import {
   Send,
   PanelRightClose,
   PanelRightOpen,
+  Pause,
   BookOpen,
   LockKeyhole,
   AlertCircle,
@@ -34,6 +35,8 @@ import {
   DEFAULT_EDITOR_FONT_SIZE,
   MAX_EDITOR_FONT_SIZE,
   MIN_EDITOR_FONT_SIZE,
+  getElapsedSeconds,
+  getStartedAtForElapsed,
   getAdjacentCaseIndex,
   getPracticeShortcut,
   normalizeEditorFontSize,
@@ -124,6 +127,7 @@ function Workspace({ data: d }: { data: Detail }) {
     stage,
     language: lang,
     timer,
+    paused,
     errors,
     hints,
     set,
@@ -198,13 +202,13 @@ function Workspace({ data: d }: { data: Detail }) {
     );
   }, []);
   useEffect(() => {
-    if (!active) return;
+    if (!active || paused) return;
     const t = setInterval(
-      () => set({ timer: Math.floor((Date.now() - started) / 1000) }),
+      () => set({ timer: getElapsedSeconds(started, Date.now()) }),
       500,
     );
     return () => clearInterval(t);
-  }, [active, set, started]);
+  }, [active, paused, set, started]);
   const hint = useCallback(() => {
     if (useSession.getState().active)
       set({ hints: useSession.getState().hints + 1 });
@@ -553,6 +557,24 @@ function Workspace({ data: d }: { data: Detail }) {
               <Timer size={15} />
               {clock(timer)}
             </span>
+            <button
+              aria-label={paused ? "Resume practice timer" : "Pause practice timer"}
+              title={paused ? "Resume timer" : "Pause timer"}
+              disabled={!active || busy || !!verdict}
+              onClick={() =>
+                paused
+                  ? set({
+                      paused: false,
+                      started: getStartedAtForElapsed(Date.now(), timer),
+                    })
+                  : set({
+                      paused: true,
+                      timer: getElapsedSeconds(started, Date.now()),
+                    })
+              }
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
             <span className="row danger" title="Unique syntax errors">
               <AlertCircle size={15} />
               {blind ? "–" : errors}
